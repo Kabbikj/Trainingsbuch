@@ -285,6 +285,10 @@ main { max-width: 720px; margin: 0 auto; padding: 18px 16px 120px; }
 .h-title { font-family: var(--serif); font-weight: 700; font-size: 30px; color: var(--wine); margin: 0; }
 .h-empty { color: var(--muted); }
 .h-month { margin: 22px 0 6px; font-size: 14px; font-weight: 700; color: var(--faint); }
+.h-toggle { display: grid; place-items: center; width: 44px; height: 32px; margin: 0 auto 8px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+.h-toggle svg { width: 22px; height: 22px; transition: transform .15s; }
+.h-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.h-older[hidden] { display: none; }
 .h-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 8px; }
 .h-item summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; }
 .h-item summary::-webkit-details-marker { display: none; }
@@ -2097,7 +2101,7 @@ function saveTick() {
   try {
     localStorage.setItem(TICK_KEY, JSON.stringify({ t: S.lastTick, slot: S.lastTickSlot, sid: sid(S.date, S.wid),
       restUntil: S.restUntil, restTotal: S.restTotal, restReason: S.restReason, focusIdx: S.focusIdx, restFrom: S.restFrom,
-      correcting: S.correcting, pausedNext: S.pausedNext }));
+      correcting: S.correcting, pausedNext: S.pausedNext, lastSet: S.lastSet || null }));
   } catch (err) { /* nichts */ }
 }
 function restoreTick() {
@@ -2108,6 +2112,7 @@ function restoreTick() {
   try {
     const saved = JSON.parse(localStorage.getItem(TICK_KEY) || 'null');
     if (!saved || saved.sid !== id) return;
+    if (saved.lastSet && !S.lastSet) S.lastSet = saved.lastSet;
     if (!S.lastTick && saved.t && Date.now() - saved.t < MAX_PAUSE_SEC * 1000) { S.lastTick = saved.t; S.lastTickSlot = saved.slot; }
     if (saved.restUntil && (saved.restUntil > Date.now() || saved.correcting)) {
       S.restUntil = saved.restUntil; S.restTotal = saved.restTotal || 60; S.restReason = saved.restReason || ''; S.focusIdx = saved.focusIdx; S.restFrom = saved.restFrom === undefined ? null : saved.restFrom;
@@ -2115,7 +2120,7 @@ function restoreTick() {
     }
   } catch (err) { /* nichts */ }
 }
-function resetFocus() { S.showOpen = false; S.wrapNote = false; S.focusIdx = null; S.restUntil = null; S.lastTick = null; S.lastTickSlot = null; S.tickFor = null; S.restFrom = null; S.pausedNext = null; S.correcting = false; }
+function resetFocus() { S.lastSet = null; S.showOpen = false; S.wrapNote = false; S.focusIdx = null; S.restUntil = null; S.lastTick = null; S.lastTickSlot = null; S.tickFor = null; S.restFrom = null; S.pausedNext = null; S.correcting = false; }
 
 /* Satz als erledigt markieren; false, wenn noch etwas fehlt */
 function markDone(item, i, inputs) {
@@ -2159,9 +2164,10 @@ function currentIndex(order) {
   if (S.focusIdx !== null && S.focusIdx >= 0 && S.focusIdx < order.length) return S.focusIdx;
   return order.findIndex(function (x) { return !slotDone(x); });
 }
+const SAME_EX_REST = 120;
 function restPlan(prev, next) {
   if (next.i === 'x') return { sec: 90, why: 'Kurz durchatmen, dann der Extrasatz links mit etwa halbem Gewicht' };
-  if (prev.item.ex === next.item.ex) return { sec: 150, why: '2–3 Minuten bis zum nächsten Satz derselben Übung' };
+  if (prev.item.ex === next.item.ex) return { sec: SAME_EX_REST, why: '2 Minuten bis zum nächsten Satz derselben Übung' };
   if (grp(prev.item) === grp(next.item)) return { sec: 60, why: 'Eine Minute, dann im Wechsel weiter' };
   return { sec: 60, why: 'Neuer Block: Zeit, die nächste Station einzurichten' };
 }
@@ -2293,6 +2299,12 @@ function renderFocus(app, wo) {
     S.correcting = false; S.pausedNext = null; S.restUntil = null; S.wrapNote = false;
     if (n >= total) { if (order.some(function (x) { return !slotDone(x); })) S.showOpen = true; else S.focusIdx = null; }
     else S.focusIdx = Math.max(0, n);
+    /* Übersprungen und als Nächstes kommt dieselbe Übung wie eben: Pause, bis 2 Minuten seit deren letztem Satz um sind */
+    const ls = S.lastSet, tgt = n < total ? order[n] : null;
+    if (n > idx && ls && tgt && !slotDone(tgt) && tgt.item.ex === ls.ex && Date.now() - ls.at < SAME_EX_REST * 1000) {
+      S.restUntil = ls.at + SAME_EX_REST * 1000; S.restTotal = SAME_EX_REST; S.restFrom = ls.idx; S.restBeeped = false;
+      S.restReason = 'Gleiche Übung: 2 Minuten seit dem letzten Satz';
+    }
     saveTick(); render(); window.scrollTo(0, 0);
   };
   const arrows = el('div', 'f-arrows');
@@ -2454,6 +2466,7 @@ function renderFocus(app, wo) {
     const wasDone = slotDone(slot);
     if (!wasDone && !markDone(item, slot.i, inputs)) return;
     if (wasDone) { flush(sid(S.date, S.wid)); }
+    else S.lastSet = { ex: item.ex, at: Date.now(), idx: idx };
     S.correcting = false; S.pausedNext = null;
     order = slotOrder(wo);
     const ni = nextIndex(order, idx);
@@ -2584,6 +2597,7 @@ function renderFocusDone(wrap, total) {
 const ICON_LIST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>';
 const ICON_STEP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10 9l3 3-3 3"/></svg>';
 const ICON_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+const ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>';
 /* Notizen: eine pro Satz (data.notes mit den Schlüsseln 0, 1, 2 … und x für den Extrasatz),
    dazu die allgemeine Notiz (data.note) aus der Liste und von früher. Angezeigt wird überall die Zusammenfassung */
@@ -2781,11 +2795,36 @@ function renderHistory(app) {
     renderBackup(app);
     return;
   }
+  /* Die letzten 4 Einheiten sichtbar, ältere hinter einem Knopf */
+  const SHOW = 4;
+  let older = null;
+  if (list.length > SHOW) {
+    older = el('div', 'h-older');
+    older.hidden = !S.histOlder;
+  }
   let month = '';
-  list.forEach(function (s) {
+  list.forEach(function (s, idx) {
+    const box = idx < SHOW ? app : older;
+    if (idx === SHOW) {
+      const tg = el('button', 'h-toggle');
+      tg.type = 'button';
+      tg.innerHTML = ICON_CHEVRON;
+      const label = function () {
+        const t = S.histOlder ? 'Ältere Einheiten ausblenden' : 'Ältere Einheiten anzeigen';
+        tg.setAttribute('aria-label', t); tg.title = t; tg.setAttribute('aria-expanded', String(!!S.histOlder));
+      };
+      label();
+      tg.addEventListener('click', function () {
+        S.histOlder = !S.histOlder;
+        older.hidden = !S.histOlder;
+        label();
+      });
+      app.appendChild(tg);
+      app.appendChild(older);
+    }
     const d = parseDate(s.date);
     const m = MON_LONG[d.getMonth()] + ' ' + d.getFullYear();
-    if (m !== month) { month = m; app.appendChild(el('h2', 'h-month', m)); }
+    if (m !== month) { month = m; box.appendChild(el('h2', 'h-month', m)); }
     const det = el('details', 'h-item');
     const sum = el('summary');
     const left = el('div');
@@ -2828,7 +2867,7 @@ function renderHistory(app) {
     });
     body.appendChild(open);
     det.appendChild(body);
-    app.appendChild(det);
+    box.appendChild(det);
   });
   renderBackup(app);
 }
