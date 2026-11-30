@@ -1195,7 +1195,7 @@ function setsText(data, t, side) {
   const k = mainKey(t);
   if (mixedWeights(data, t)) {
     /* Gewicht in der Einheit gewechselt: je Gewicht eine Gruppe, etwa „5 kg × 30, 7,5 kg × 12 · 11“ */
-    const unit = t === 'assist' ? (data.mode === 'zusatz' ? ' kg Zusatz' : ' kg Hilfe') : ' kg';
+    const unit = t === 'assist' ? (data.mode === 'zusatz' ? ' kg am Gürtel' : ' kg Hilfe') : ' kg';
     const groups = [];
     loggedSets(data, t).forEach(function (x) {
       const w = num(x.w), g = groups[groups.length - 1];
@@ -1217,7 +1217,7 @@ function weightText(data, t) {
   if (mixedWeights(data, t)) return '';
   const w = entryWeight(data, t);
   if (w === null) return '';
-  if (t === 'assist') return fmtNum(w) + ' kg ' + (data.mode === 'zusatz' ? 'Zusatz' : 'Hilfe');
+  if (t === 'assist') return fmtNum(w) + ' kg ' + (data.mode === 'zusatz' ? 'am Gürtel' : 'Hilfe');
   return fmtNum(w) + ' kg';
 }
 function progressed(newer, older, t) {
@@ -1379,7 +1379,7 @@ function topSets(data, t) {
   return loggedSets(data, t).filter(function (x) { return w === null || num(x.w) === null || Math.abs(num(x.w) - w) < 0.01; });
 }
 function wUnit(exId, v, mode) {
-  if (EX[exId].t === 'assist') return fmtNum(v) + ' kg ' + (mode === 'zusatz' ? 'Zusatz' : 'Hilfe');
+  if (EX[exId].t === 'assist') return fmtNum(v) + ' kg ' + (mode === 'zusatz' ? 'am Gürtel' : 'Hilfe');
   return kgTxt(exId, v);
 }
 
@@ -1515,7 +1515,7 @@ function suggestion(item) {
     if (t === 'time' || t === 'reps') { res.text = since + 'heute nicht mehr als letztes Mal'; return res; }
     if (w === null) { res.text = since + 'heute etwa 10 % leichter als zuletzt'; return res; }
     if (t === 'assist') {
-      if (last.data.mode === 'zusatz') { res.next = Math.max(0, w - 2); res.text = since + 'heute weniger Zusatzgewicht, etwa ' + fmtNum(res.next) + ' kg'; }
+      if (last.data.mode === 'zusatz') { res.next = Math.max(0, w - 2); res.text = since + 'heute weniger Gewicht am Gürtel, etwa ' + fmtNum(res.next) + ' kg'; }
       else { res.next = moreHelp(w); res.text = since + 'heute etwas mehr Hilfe, etwa ' + fmtNum(res.next) + ' kg'; }
       return res;
     }
@@ -1609,7 +1609,7 @@ function suggestion(item) {
   const s = lNext(sp.list, W);
   if (s === null) {
     res.text = t === 'assist' && mode === 'hilfe'
-      ? 'Alle Sätze oben ohne Hilfe: stell auf „mit Zusatzgewicht“ und beginne mit 1,25–2,5 kg'
+      ? 'Alle Sätze oben ohne Hilfe: stell auf „Gewicht am Gürtel“ und beginne mit 1,25–2,5 kg'
       : 'Alle Sätze oben, schwerer geht es hier nicht. Mach mehr Wiederholungen und lass langsamer ab';
     return res;
   }
@@ -1754,10 +1754,15 @@ function renderTop() {
     b.setAttribute('aria-pressed', String(S.ui === x[0]));
     b.addEventListener('click', function () {
       if (S.ui === x[0]) return;
+      /* Zur Liste: dort weitermachen, wo du in Schritt für Schritt gerade bist */
+      let target = null;
+      if (x[0] === 'liste' && S.wid && S.focusIdx !== null) target = slotOrder(WO[S.wid])[S.focusIdx] || null;
       S.ui = x[0];
       try { localStorage.setItem(UI_KEY, S.ui); } catch (err) { /* nichts */ }
       S.didScroll = true;
-      render(); window.scrollTo(0, 0);
+      render();
+      const row = target ? document.querySelector('.set[data-ex="' + target.item.ex + '"][data-i="' + target.i + '"]') : null;
+      if (row) row.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
     });
     chips.appendChild(b);
   });
@@ -1961,11 +1966,11 @@ function renderExercise(item) {
 function renderMode(item) {
   const box = el('div', 'mode');
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-label', 'Hilfe oder Zusatzgewicht');
+  box.setAttribute('aria-label', 'Hilfe am Gerät oder Gewicht am Gürtel');
   const d = exData(item, false);
   const prev = lastEntry(item.ex);
   const cur = d && d.mode ? d.mode : (prev && prev.data.mode ? prev.data.mode : 'hilfe');
-  [['hilfe', 'mit Hilfe'], ['zusatz', 'mit Zusatzgewicht']].forEach(function (m) {
+  [['hilfe', 'Hilfe am Gerät'], ['zusatz', 'Gewicht am Gürtel']].forEach(function (m) {
     const b = el('button', '', m[1]);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(cur === m[0]));
@@ -2032,7 +2037,7 @@ function renderSet(item, i, sug, removable) {
   const cur = d ? (i === 'x' ? d.extra : d.sets[i]) : null;
   const fields = [];
   const hasW = t === 'wr' || t === 'assist' || t === 'carry';
-  if (hasW && i !== 'x') fields.push({ k: 'w', unit: t === 'assist' ? (d && d.mode === 'zusatz' ? 'kg Zusatz' : 'kg Hilfe') : 'kg', mode: 'decimal' });
+  if (hasW && i !== 'x') fields.push({ k: 'w', unit: t === 'assist' ? (d && d.mode === 'zusatz' ? 'kg Gürtel' : 'kg Hilfe') : 'kg', mode: 'decimal' });
   if (hasW && i === 'x') fields.push({ k: 'w', unit: 'kg', mode: 'decimal' });
   fields.push({ k: mainKey(t), unit: i === 'x' ? 'Wdh.' : unitLabel(t, item.side), mode: 'numeric' });
   if (fields.length === 1) li.classList.add('one');
@@ -2366,7 +2371,7 @@ function renderFocus(app, wo) {
   const cur = d ? (slot.i === 'x' ? d.extra : d.sets[slot.i]) : null;
   const fields = [];
   const hasW = t === 'wr' || t === 'assist' || t === 'carry';
-  if (hasW) fields.push({ k: 'w', unit: (t === 'assist' && slot.i !== 'x') ? (d && d.mode === 'zusatz' ? 'kg Zusatz' : 'kg Hilfe') : 'kg', mode: 'decimal' });
+  if (hasW) fields.push({ k: 'w', unit: (t === 'assist' && slot.i !== 'x') ? (d && d.mode === 'zusatz' ? 'kg Gürtel' : 'kg Hilfe') : 'kg', mode: 'decimal' });
   fields.push({ k: slot.i === 'x' ? 'r' : mainKey(t), unit: slot.i === 'x' ? 'Wdh.' : unitLabel(t, item.side), mode: 'numeric' });
   const box = el('div', 'f-fields' + (fields.length === 1 ? ' one' : ''));
   const inputs = {};
@@ -2668,7 +2673,7 @@ function renderNotes(item, t, undoBtn, key) {
       const wtx = weightText(x.data, t);
       li.appendChild(el('b', '', (wtx ? wtx + ', ' : '') + setsText(x.data, t, item.side)));
       if (x.data.pain) li.appendChild(document.createTextNode(' (gezwickt)'));
-      const xs = noteSummary(x.data);
+      const xs = prev && x.date === prev.date ? '' : noteSummary(x.data);
       if (xs) li.appendChild(el('span', 'hist-note', xs));
       ul.appendChild(li);
     });
