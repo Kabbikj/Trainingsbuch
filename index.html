@@ -394,6 +394,8 @@ main { max-width: 720px; margin: 0 auto; padding: 18px 16px 120px; }
 .rest-next b { display: block; font-size: 17px; color: var(--ink); margin: 2px 0; }
 .rest-next .f-cue b { display: inline; font-size: inherit; margin: 0; font-weight: 600; }
 .rest-next .rest-adj { display: block; margin-top: 6px; color: var(--ink); font-weight: 600; }
+.rest-next .rest-w { margin: 10px 0 0; }
+.rest-next .rest-w label { display: block; }
 @media (min-width: 600px) {
   .wo-head h1, .h-title { font-size: 34px; }
   .group { grid-template-columns: 58px 1fr; }
@@ -445,6 +447,7 @@ const EX = {
   schraegKH:    { n: 'Schrägbankdrücken mit Kurzhanteln', m: 'Brust · Trizeps', t: 'wr', comp: true, eq: 'kh', u: SL + 'dumbbell-incline-press/' },
   latzug:       { n: 'Latzug, schulterbreiter Griff', m: 'Rücken · Bizeps', t: 'wr', comp: true, eq: 'kabel', u: SL + 'lat-pulldown-with-pronated-grip/' },
   trizKopf:     { n: 'Trizepsstrecken über Kopf am Kabel', m: 'Trizeps', t: 'wr', eq: 'kabel', u: SL + 'overhead-cable-triceps-extension/' },
+  trizKopf2:    { n: 'Trizepsstrecken über Kopf, zwei Kabel', m: 'Trizeps', t: 'wr', eq: 'kabel', u: SL + 'overhead-cable-triceps-extension/' },
   curl:         { n: 'Schrägbank-Curl mit Kurzhanteln', m: 'Bizeps', t: 'wr', eq: 'kh', u: SL + 'incline-dumbbell-curl/' },
   seitstuetz:   { n: 'Seitstütz', m: 'Rumpf', t: 'time', u: SL + 'side-plank/' },
   handgelenk:   { n: 'Handgelenkbeugen mit Kurzhanteln', m: 'Unterarme', t: 'wr', eq: 'kh', u: SL + 'dumbbell-wrist-curl/' },
@@ -487,6 +490,7 @@ const CUE = {
   waden3: 'Unten 2 s halten, Hüfte mittig, links bestimmt das Satzende; dann halbe Wdh. unten, leichter Extrasatz links',
   schraeg: 'Bank auf 30°, unten tief in die Dehnung, Schulterblätter in die Arschtaschen',
   latzug: 'Gerade Stange im Obergriff, schulterbreit, Hände nur als Haken. Mit den Ellbogen ziehen, Schulterblätter in die Arschtaschen',
+  trizKopf2: 'Rollen auf Schulterhöhe, ein Griff pro Hand, Gewicht pro Seite. Ellbogen nach vorn, unten volle Dehnung',
   trizKopf: 'Kabel auf Schulterhöhe, Rücken zum Kabel. Ellbogen zeigen nach vorn, sie müssen nicht senkrecht über dem Kopf stehen, unten volle Dehnung',
   curl: 'Bank auf 45–60°, Arme hängen hinter dem Körper, langsam ablassen',
   seitstuetz: 'Hüfte nicht nach hinten, Unterarm in den Boden drücken, Schulter weg vom Ohr, Form vor Dauer, links zuerst, rechts gleich lang',
@@ -533,7 +537,7 @@ const WO = {
     e('1b', 'waden', 3, '8–12', { cue: CUE.waden1, extra: true }),
     e('2a', 'schraegKH', 3, '8–12', { warm: 1, cue: CUE.schraeg }),
     e('2b', 'latzug', 3, '10–12', { warm: 1, cue: CUE.latzug }),
-    e('3a', 'trizKopf', 2, '10–15', { from30: 3, cue: CUE.trizKopf }),
+    e('3a', 'trizKopf2', 2, '10–15', { from30: 3, cue: CUE.trizKopf2 }),
     e('3b', 'curl', 2, '10–15', { from30: 3, cue: CUE.curl }),
     e('4a', 'seitstuetz', 3, '20–40', { side: true, cue: CUE.seitstuetz }),
     e('4b', 'handgelenk', 2, '15–20', { cue: CUE.handgelenk1 }),
@@ -545,9 +549,9 @@ const WO = {
     e('1b', 'waden', 3, '8–12', { cue: CUE.waden1, extra: true }),
     e('2a', 'bankKH', 3, '8–12', { warm: 1, cue: CUE.bank }),
     e('2b', 'ruderBauch', 3, '10–12', { warm: 1, cue: CUE.ruder }),
-    e('3a', 'dips', 2, '8–12', { name: 'Dips am Dip-Assistenten', cue: CUE.dips1 }),
+    e('3a', 'trizKopf2', 2, '10–15', { from30: 3, cue: CUE.trizKopf2 }),
     e('3b', 'curl', 2, '10–15', { from30: 3, cue: CUE.curl }),
-    e('4a', 'trizKopf', 2, '10–15', { from30: 3, cue: CUE.trizKopf }),
+    e('4a', 'dips', 2, '8–12', { name: 'Dips am Dip-Assistenten', cue: CUE.dips1 }),
     e('4b', 'carry', 4, '30', { side: true, cue: CUE.carry1 }),
     e('5a', 'seitheben', 2, '12–20', { from30: 3, cue: CUE.seitheben }),
     e('5b', 'nacken', 2, '15–25', { cue: CUE.nacken, note: 'Erste Woche ohne Scheibe' })
@@ -569,7 +573,7 @@ const WO = {
     e('2a', 'beinpresse', 3, '10–15', { warm: 1, cue: CUE.beinpresse }),
     e('2b', 'knieheben', 3, '8–12', { cue: CUE.knieheben }),
     e('3a', 'hammer', 4, '10–12', { cue: CUE.hammer }),
-    e('3b', 'trizKopf', 4, '10–15', { cue: CUE.trizKopf }),
+    e('3b', 'trizKopf2', 4, '10–15', { cue: CUE.trizKopf2 }),
     e('4a', 'carry', 3, '30–40', { side: true, cue: CUE.carry2 }),
     e('4b', 'facepull', 3, '12–15', { cue: CUE.facepull }),
     e('5', 'nacken', 4, '15–25', { cue: CUE.nacken })
@@ -581,7 +585,7 @@ const WO = {
     e('2b', 'klimmzug', 3, '6–10', { warm: 1, cue: CUE.klimmzug }),
     e('3a', 'fliegende', 2, '12–15', { cue: CUE.fliegende }),
     e('3b', 'rudernEinarm', 2, '10–12', { side: true, cue: CUE.rudernEinarm }),
-    e('4a', 'trizKopf', 4, '10–15', { cue: CUE.trizKopf }),
+    e('4a', 'trizKopf2', 4, '10–15', { cue: CUE.trizKopf2 }),
     e('4b', 'curl', 4, '10–15', { cue: CUE.curl }),
     e('5a', 'seitheben', 4, '12–20', { cue: CUE.seitheben }),
     e('5b', 'handgelenk', 2, '15–20', { cue: CUE.handgelenk2 })
@@ -1088,6 +1092,33 @@ async function initStore() {
 /* Einheiten, Sätze, Verlauf                                           */
 /* ------------------------------------------------------------------ */
 function sid(date, wid) { return date + '_' + wid; }
+/* Mini-Sätze ab Phase 2: ein Hauptsatz bis kurz vor Schluss, danach so viele Mini-Sätze à 3–5 Wiederholungen
+   wie die Übung sonst Sätze hätte, dazwischen 5 Atemzüge. Nicht in der Entlastungswoche */
+/* Ab wann: Curls und Trizeps schon ab 14. Dezember zum Kennenlernen, der Rest ab Phase 2 */
+const MYO_EX = { curl: '2026-12-14', trizKopf2: '2026-12-14', hammer: '2026-12-29', trizDrueck: '2026-12-29', seitheben: '2026-12-29' };
+const MYO_REST = 15;
+function isMyo(item, date) {
+  const dt = date || S.date;
+  return !item.home && !!MYO_EX[item.ex] && dt >= MYO_EX[item.ex] && !isDeload(dt);
+}
+/* Ziehen die Ellbogen (⚡ heute oder beim letzten Mal), gibt es bei den Armübungen nur 2 Mini-Sätze, bis es ruhig ist */
+const MYO_ARM = { curl: 1, hammer: 1, trizDrueck: 1, trizKopf2: 1 };
+function myoMinis(item) {
+  const n = plannedSets(item, S.date);
+  if (!MYO_ARM[item.ex]) return n;
+  const d = exData(item, false), le = lastEntry(item.ex);
+  return (d && d.pain) || (le && le.data.pain) ? Math.min(n, 2) : n;
+}
+/* Zahl der Satz-Felder einer Übung heute; bei Mini-Sätzen endet der Block, sobald ein Mini-Satz unter 3 bleibt */
+function slotCount(item) {
+  const d = exData(item, false);
+  const n = plannedSets(item, S.date);
+  if (!isMyo(item)) return Math.max(n, d ? d.sets.length : 0);
+  let lastDone = -1;
+  if (d) d.sets.forEach(function (x, k) { if (x && x.d) lastDone = k; });
+  if (d && d.myoStop) return Math.max(1, lastDone + 1);
+  return Math.max(1 + myoMinis(item), lastDone + 1);
+}
 function plannedSets(item, date) {
   let n = item.sets;
   if (item.from30 && date >= STEP_DATE && date <= P1_END) n = item.from30;
@@ -1150,6 +1181,7 @@ function startWeight(item) {
   }
   let v;
   switch (id) {
+    case 'trizKopf2': v = refWeight('trizKopf'); if (!v) return { w: 4.5, text: '4,5 kg pro Seite' }; v = lNearest(TOWER_LIST, v * 0.5); return { w: v, text: fmtNum(v) + ' kg pro Seite, etwa die Hälfte vom Seil' };
     case 'trizDrueck': v = refWeight('trizKopf'); if (!v) return { w: 11, text: '11 kg' }; v = lNearest(TOWER_LIST, v * 1.3); return { w: v, text: fmtNum(v) + ' kg, etwas mehr als beim Trizepsstrecken über Kopf' };
     case 'hammer': v = refWeight('curl'); return v ? { w: kh(v), text: 'etwa ' + fmtNum(kh(v)) + ' kg, so viel wie beim Schrägbank-Curl' } : null;
     case 'rudernEinarm': v = refWeight('ruderBauch'); return v ? { w: kh(v * 1.2), text: 'etwa ' + fmtNum(kh(v * 1.2)) + ' kg, etwas mehr als beim Rudern auf der Schrägbank' } : null;
@@ -1193,6 +1225,10 @@ function mixedWeights(data, t) {
 }
 function setsText(data, t, side) {
   const k = mainKey(t);
+  if (data.myo && t === 'wr') {
+    const mr = loggedSets(data, t).map(function (x) { return fmtNum(num(x.r)); });
+    return mr.length ? mr[0] + (mr.length > 1 ? ' + ' + mr.slice(1).join(' · ') : '') : '';
+  }
   if (mixedWeights(data, t)) {
     /* Gewicht in der Einheit gewechselt: je Gewicht eine Gruppe, etwa „5 kg × 30, 7,5 kg × 12 · 11“ */
     const unit = t === 'assist' ? (data.mode === 'zusatz' ? ' kg am Gürtel' : ' kg Hilfe') : ' kg';
@@ -1408,7 +1444,7 @@ function btnList(item, i, d, base) {
 
 /* Innerhalb der Einheit: lag der letzte Satz weit über oder unter dem Bereich, gleich das Gewicht anpassen */
 function sessionAdjust(item, i) {
-  if (item.home || typeof i !== 'number' || i < 1 || isDeload(S.date)) return null;
+  if (item.home || typeof i !== 'number' || i < 1 || isDeload(S.date) || isMyo(item)) return null;
   const t = EX[item.ex].t;
   if (t !== 'wr' && t !== 'assist') return null;
   const d = exData(item, false);
@@ -1494,7 +1530,19 @@ function suggestion(item) {
       return res;
     }
   }
-  const last = refEntry(item.ex);
+  let last = refEntry(item.ex);
+  /* Mini-Sätze: gerechnet wird mit dem Hauptsatz, die Mini-Sätze dienen als Kontrolle */
+  let myoInfo = null;
+  if (last && isMyo(item)) {
+    const all = loggedSets(last.data, t);
+    if (last.data.myo) {
+      const minis = all.slice(1).map(function (x) { return num(x.r); });
+      const plannedM = last.data.planned || minis.length;
+      const full = minis.length >= plannedM;
+      myoInfo = { ok: full && minis.every(function (r) { return r >= 4; }), easy: full && minis.every(function (r) { return r >= 5; }) };
+    }
+    last = { date: last.date, deload: last.deload, data: Object.assign({}, last.data, { sets: all.slice(0, 1), planned: 1 }) };
+  }
   if (!last) {
     const st = startWeight(item);
     if (st) { res.w = st.w; res.text = 'Erstes Mal, ' + st.text + '. Passt die untere Zahl nicht sauber, nimm weniger; war es leicht, mach mehr Wiederholungen und trag sie ein'; return res; }
@@ -1537,6 +1585,7 @@ function suggestion(item) {
     }
     res.text = 'Letztes Mal hat es gezwickt: heute nicht steigern, lieber etwas weniger' +
       (res.next !== undefined && w !== null && res.next !== w ? ', etwa ' + fmtNum(res.next) + ' kg' + (t === 'assist' && last.data.mode !== 'zusatz' ? ' Hilfe' : '') : '') +
+      (isMyo(item) && MYO_ARM[item.ex] ? ', und nur 2 Mini-Sätze' : '') +
       '. Zwickt es wieder, tausch die Übung';
     return res;
   }
@@ -1570,7 +1619,8 @@ function suggestion(item) {
   const allTopW = sets.length >= planned && topReps.length > 0 && topReps.every(function (v) { return v >= rg.hi; });
   const big = rMed !== null && rMed >= rg.hi + 5;
   const sp = w !== null ? loadSpace(item.ex, mode, w) : null;
-  const moreTxt = 'Gleiches Gewicht, mehr Wiederholungen als ' + topReps.map(fmtNum).join(' · ');
+  const myoNow = isMyo(item);
+  const moreTxt = 'Gleiches Gewicht, ' + (myoNow ? 'im Hauptsatz ' : '') + 'mehr Wiederholungen als ' + topReps.map(fmtNum).join(' · ');
   if (w === null || !sp || rMed === null) {
     res.text = allTopW ? 'Alle Sätze oben: heute etwas mehr Gewicht' : moreTxt;
     return res;
@@ -1585,7 +1635,15 @@ function suggestion(item) {
       return res;
     }
   }
-  if (!allTopW && !big) { res.text = moreTxt; return res; }
+  if (!allTopW && !big) {
+    res.text = moreTxt + (myoInfo && myoInfo.easy ? '. Alle Mini-Sätze lagen bei 5: Geh im Hauptsatz näher ans Limit, bis nur noch 1–2 gingen' : '');
+    return res;
+  }
+  /* Hauptsatz oben, aber der Block ist eingebrochen: noch nicht schwerer */
+  if (!big && myoInfo && !myoInfo.ok) {
+    res.text = 'Hauptsatz oben, aber die Mini-Sätze sind eingebrochen. Bleib bei ' + wUnit(item.ex, w, mode) + ', bis alle Mini-Sätze mindestens 4 schaffen';
+    return res;
+  }
   /* Reserve ist freiwillig: nur wenn eingetragen und bei einem Satz nichts mehr ging, wird nicht gesteigert */
   if (!big && ex.comp && top.some(function (x) { return x.rir === 0; })) {
     res.text = 'Obere Zahl geschafft, aber mindestens ein Satz ging bis ans Limit. Bleib bei ' + wUnit(item.ex, w, mode) + ', bis überall noch eine Wiederholung übrig bleibt';
@@ -1596,11 +1654,11 @@ function suggestion(item) {
     res.up = true; res.next = up;
     const pred = repsAt(W, rMed, sp.to(up));
     if (big) {
-      res.text = 'Letztes Mal deutlich über der oberen Zahl: heute ' + wUnit(item.ex, up, mode) +
+      res.text = (myoNow ? 'Hauptsatz letztes Mal deutlich über der oberen Zahl: heute ' : 'Letztes Mal deutlich über der oberen Zahl: heute ') + wUnit(item.ex, up, mode) +
         (ex.comp ? ', solange die Form sauber bleibt' : '') +
-        '. Liegt der erste Satz wieder bei ' + (rg.hi + 5) + ' oder mehr, legt die App im nächsten Satz nach';
+        (myoNow ? '' : '. Liegt der erste Satz wieder bei ' + (rg.hi + 5) + ' oder mehr, legt die App im nächsten Satz nach');
     } else {
-      res.text = 'Alle Sätze oben: heute ' + wUnit(item.ex, up, mode) + ', dann wieder ab ' + rg.lo + ' Wiederholungen' +
+      res.text = (myoNow ? 'Hauptsatz oben und Mini-Sätze stabil: heute ' : 'Alle Sätze oben: heute ') + wUnit(item.ex, up, mode) + ', dann wieder ab ' + rg.lo + ' Wiederholungen' +
         (pred < rg.lo - 0.5 ? '. Großer Schritt: Schaffst du damit erst weniger als ' + rg.lo + ', ist das in Ordnung' : '');
     }
     return res;
@@ -1640,19 +1698,36 @@ function slotOrder(wo) {
     if (!grp) { grp = { g: g, items: [] }; groups.push(grp); }
     grp.items.push(item);
   });
+  /* Runden im Wechsel. Bleibt in einem Paar nur noch eine Übung übrig, wandern ihre Sätze in die Runden
+     des nächsten Blocks, statt allein mit Pause dazustehen. Das gilt auch für den Extrasatz.
+     Was nach dem letzten Block übrig ist, kommt am Ende */
   const order = [];
+  let carry = [];
   groups.forEach(function (grp) {
+    /* Jede Liste besteht aus Einheiten: ein Satz, der Extrasatz oder ein ganzer Mini-Satz-Block */
     const lists = grp.items.map(function (item) {
-      const d = exData(item, false);
-      const n = Math.max(plannedSets(item, S.date), d ? d.sets.length : 0);
+      const n = slotCount(item);
       const slots = [];
       for (let i = 0; i < n; i++) slots.push({ item: item, i: i });
       if (showExtra(item)) slots.push({ item: item, i: 'x' });
-      return slots;
+      if (isMyo(item)) return [slots];
+      return slots.map(function (x) { return [x]; });
     });
     const max = Math.max.apply(null, lists.map(function (l) { return l.length; }));
-    for (let i = 0; i < max; i++) lists.forEach(function (l) { if (l[i]) order.push(l[i]); });
+    const left = [];
+    const put = function (u) { u.forEach(function (x) { order.push(x); }); };
+    for (let i = 0; i < max; i++) {
+      const round = [];
+      lists.forEach(function (l) { if (l[i]) round.push(l[i]); });
+      const one = lists.length > 1 && round.length === 1 ? round[0] : null;
+      /* Allein übrig, auch der Extrasatz: weiterreichen an den nächsten Block */
+      if (one) { left.push(one); continue; }
+      round.forEach(put);
+      if (carry.length) put(carry.shift());
+    }
+    carry = carry.concat(left);
   });
+  carry.forEach(function (u) { u.forEach(function (x) { order.push(x); }); });
   return order;
 }
 function slotDone(slot) {
@@ -1899,7 +1974,7 @@ function renderExercise(item) {
   const sug = suggestion(item);
   const tg = el('p', 'target');
   const unit = t === 'time' ? ' s' : (t === 'carry' ? ' m' : '');
-  tg.appendChild(el('strong', '', n + ' × ' + item.reps + unit + (item.side ? ' pro Seite' : '')));
+  tg.appendChild(el('strong', '', isMyo(item) ? 'Hauptsatz ' + item.reps + (item.side ? ' pro Seite' : '') + ', dann bis zu ' + myoMinis(item) + ' Mini-Sätze à 3–5' : n + ' × ' + item.reps + unit + (item.side ? ' pro Seite' : '')));
   const extras = [];
   const wt = warmText(item, sug); if (wt) extras.push(wt);
   if (item.from30 && S.date < STEP_DATE) extras.push('Ab 30. Nov.: ' + item.from30 + ' Sätze');
@@ -1941,8 +2016,9 @@ function renderExercise(item) {
   const ol = el('ol', 'sets');
   ol.setAttribute('aria-label', 'Sätze ' + exName(item));
   const d = exData(item, false);
-  const rows = Math.max(n, d ? d.sets.length : 0);
-  for (let i = 0; i < rows; i++) ol.appendChild(renderSet(item, i, sug, i >= n));
+  const rows = slotCount(item);
+  const nFull = isMyo(item) ? 1 + myoMinis(item) : n;
+  for (let i = 0; i < rows; i++) ol.appendChild(renderSet(item, i, sug, i >= nFull));
   if (showExtra(item)) ol.appendChild(renderSet(item, 'x', sug, false));
   art.appendChild(ol);
 
@@ -1982,6 +2058,10 @@ function renderMode(item) {
 
 /* Was im Feld stehen soll: der vorige Satz derselben Einheit, sonst der Vorschlag */
 function defaultFor(item, i, sug, key) {
+  if (isMyo(item) && typeof i === 'number' && i >= 1 && key === 'r') {
+    const dm = exData(item, false), pr = dm && dm.sets[i - 1];
+    return i >= 2 && pr && num(pr.r) !== null ? fmtNum(num(pr.r)) : '5';
+  }
   const adj = sessionAdjust(item, i);
   if (adj) {
     if (key === 'w') return fmtNum(adj.w);
@@ -2031,7 +2111,7 @@ function renderSet(item, i, sug, removable) {
   const t = EX[item.ex].t;
   const li = el('li', 'set');
   li.dataset.ex = item.ex; li.dataset.i = String(i);
-  const label = i === 'x' ? 'Extra links' : String(i + 1);
+  const label = i === 'x' ? 'Extra links' : (isMyo(item) ? (i === 0 ? 'H' : 'M' + i) : String(i + 1));
   li.appendChild(el('span', 'set-n' + (i === 'x' ? ' x' : ''), label));
   const d = exData(item, false);
   const cur = d ? (i === 'x' ? d.extra : d.sets[i]) : null;
@@ -2139,6 +2219,11 @@ function markDone(item, i, inputs) {
   });
   if (num(inputs[mk].value) === null) { inputs[mk].focus(); return false; }
   row.d = true;
+  if (isMyo(item) && i !== 'x') {
+    const dd = exData(item, true);
+    dd.myo = true;
+    if (i >= 1 && num(row.r) < 3) dd.myoStop = true;
+  }
   S.lastTick = Date.now();
   S.lastTickSlot = { ex: item.ex, i: i, g: item.k.replace(/[a-z]/g, '') };
   touch(200);
@@ -2171,13 +2256,19 @@ function currentIndex(order) {
 }
 const SAME_EX_REST = 120;
 function restPlan(prev, next) {
-  if (next.i === 'x') return { sec: 90, why: 'Kurz durchatmen, dann der Extrasatz links mit etwa halbem Gewicht' };
+  if (next.i === 'x') return { sec: 90, why: 'Kurz durchatmen, dann der Extrasatz links' };
+  if (prev.item.ex === next.item.ex && next.i !== 0 && isMyo(next.item)) return { sec: MYO_REST, why: '5 Atemzüge, dann der nächste Mini-Satz' };
   if (prev.item.ex === next.item.ex) return { sec: SAME_EX_REST, why: '2 Minuten bis zum nächsten Satz derselben Übung' };
-  if (grp(prev.item) === grp(next.item)) return { sec: 60, why: 'Eine Minute, dann im Wechsel weiter' };
+  if (grp(prev.item) === grp(next.item) || next.i !== 0) return { sec: 60, why: 'Eine Minute, dann im Wechsel weiter' };
   return { sec: 60, why: 'Neuer Block: Zeit, die nächste Station einzurichten' };
 }
 function setLabelOf(order, slot) {
   if (slot.i === 'x') return 'Extrasatz links';
+  if (isMyo(slot.item)) {
+    if (slot.i === 0) return 'Hauptsatz';
+    const m = order.filter(function (x) { return x.item === slot.item && x.i !== 'x'; }).length - 1;
+    return 'Mini-Satz ' + slot.i + ' von ' + m;
+  }
   const n = order.filter(function (x) { return x.item === slot.item && x.i !== 'x'; }).length;
   return 'Satz ' + (slot.i + 1) + ' von ' + n;
 }
@@ -2306,7 +2397,7 @@ function renderFocus(app, wo) {
     else S.focusIdx = Math.max(0, n);
     /* Übersprungen und als Nächstes kommt dieselbe Übung wie eben: Pause, bis 2 Minuten seit deren letztem Satz um sind */
     const ls = S.lastSet, tgt = n < total ? order[n] : null;
-    if (n > idx && ls && tgt && !slotDone(tgt) && tgt.item.ex === ls.ex && Date.now() - ls.at < SAME_EX_REST * 1000) {
+    if (n > idx && ls && tgt && !slotDone(tgt) && tgt.item.ex === ls.ex && !isMyo(tgt.item) && Date.now() - ls.at < SAME_EX_REST * 1000) {
       S.restUntil = ls.at + SAME_EX_REST * 1000; S.restTotal = SAME_EX_REST; S.restFrom = ls.idx; S.restBeeped = false;
       S.restReason = 'Gleiche Übung: 2 Minuten seit dem letzten Satz';
     }
@@ -2341,12 +2432,14 @@ function renderFocus(app, wo) {
     card.appendChild(w);
   }
   const tg = el('p', 'f-target');
-  tg.appendChild(el('strong', '', slot.i === 'x' ? 'Extrasatz links' : targetOf(item)));
+  const myo = isMyo(item) && slot.i !== 'x';
+  tg.appendChild(el('strong', '', slot.i === 'x' ? 'Extrasatz links' : (myo && slot.i >= 1 ? '3–5 Wdh.' + (item.side ? ' pro Seite' : '') : targetOf(item))));
   if (slot.i === 'x') tg.appendChild(document.createTextNode(' ' + EXTRA_WHY));
   else {
     const bits = [];
     if (item.note) bits.push(item.note);
-    if ((t === 'wr' || t === 'assist') && !item.home && !isDeload(S.date)) bits.push(STOP_RULE);
+    if (myo) bits.push(slot.i === 0 ? 'Bis noch 1–2 gingen, danach Mini-Sätze mit 5 Atemzügen Pause' : 'Gleiches Gewicht. Schaffst du keine 3 mehr, ist der Block vorbei');
+    else if ((t === 'wr' || t === 'assist') && !item.home && !isDeload(S.date)) bits.push(STOP_RULE);
     if (bits.length) tg.appendChild(document.createTextNode(' ' + bits.join('. ')));
   }
   card.appendChild(tg);
@@ -2494,6 +2587,7 @@ function renderFocus(app, wo) {
     undoBtn.addEventListener('click', function () {
       const dd = exData(item, true);
       if (slot.i === 'x') dd.extra = {}; else dd.sets[slot.i] = {};
+      if (dd.myoStop) delete dd.myoStop;
       clearInterval(correctLoop); S.correcting = false; S.pausedNext = null; S.restUntil = null; S.lastTick = null; S.lastTickSlot = null;
       touch(200); saveTick(); render(); window.scrollTo(0, 0);
     });
@@ -2551,9 +2645,38 @@ function renderRest(wrap, order) {
     pv.appendChild(el('b', '', next.item.k + ' ' + exName(next.item)));
     let info = setLabelOf(order, next) + ', Ziel ' + (next.i === 'x' ? 'Extrasatz links' : targetOf(next.item));
     const sg = suggestion(next.item);
-    const w = defaultFor(next.item, next.i, sg, 'w');
-    if (w && (EX[next.item.ex].t === 'wr' || EX[next.item.ex].t === 'carry')) info += ', ' + w + ' kg';
     pv.appendChild(el('span', '', info));
+    const tN = EX[next.item.ex].t;
+    if (tN === 'wr' || tN === 'assist' || tN === 'carry') {
+      /* Gewicht für den nächsten Satz schon jetzt einstellen; landet direkt in dessen Feld */
+      const nd = exData(next.item, false);
+      const nrow = nd ? (next.i === 'x' ? nd.extra : nd.sets[next.i]) : null;
+      const ph = defaultFor(next.item, next.i, sg, 'w');
+      const unit = (tN === 'assist' && next.i !== 'x') ? (nd && nd.mode === 'zusatz' ? 'kg Gürtel' : 'kg Hilfe') : 'kg';
+      const fw = el('div', 'f-field rest-w');
+      const lab = el('label', '', unit); lab.htmlFor = 'rest-w';
+      const stepRow = el('div', 'f-step');
+      const minus = el('button', 'f-pm', '−'); minus.type = 'button'; minus.setAttribute('aria-label', unit + ' weniger');
+      const inp = el('input', 'f-input'); inp.id = 'rest-w'; inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.enterKeyHint = 'done';
+      inp.placeholder = ph;
+      inp.value = nrow && num(nrow.w) !== null ? fmtNum(num(nrow.w)) : ph;
+      inp.addEventListener('input', function () { writeVal(next.item, next.i, 'w', inp.value); });
+      inp.addEventListener('change', function () { flush(sid(S.date, S.wid)); });
+      const plus = el('button', 'f-pm', '+'); plus.type = 'button'; plus.setAttribute('aria-label', unit + ' mehr');
+      [[minus, -1], [plus, 1]].forEach(function (pair) {
+        pair[0].addEventListener('click', function () {
+          const base = num(inp.value) !== null ? num(inp.value) : (num(ph) !== null ? num(ph) : 0);
+          const L = btnList(next.item, next.i, exData(next.item, false), base);
+          let v;
+          if (L) { const nv = pair[1] > 0 ? lNext(L, base) : lPrev(L, base); v = nv === null ? base : nv; }
+          else { const step = stepFor(next.item, 'w', base, pair[1]); v = Math.max(0, Math.round((base + pair[1] * step) * 100) / 100); }
+          inp.value = fmtNum(v); writeVal(next.item, next.i, 'w', inp.value);
+        });
+      });
+      stepRow.appendChild(minus); stepRow.appendChild(inp); stepRow.appendChild(plus);
+      fw.appendChild(lab); fw.appendChild(stepRow);
+      pv.appendChild(fw);
+    }
     const nadj = sessionAdjust(next.item, next.i);
     if (nadj) pv.appendChild(el('span', 'rest-adj', nadj.text));
     const nc = el('p', 'f-cue'); nc.style.margin = '10px 0 0'; nc.style.padding = '0'; nc.style.background = 'none';
@@ -2591,11 +2714,16 @@ function renderOpen(wrap, order) {
 function renderFocusDone(wrap, total) {
   releaseWake();
   const c = el('div', 'f-donecard');
-  c.appendChild(el('h2', '', 'Einheit geschafft'));
+  /* Mit dem Pfeil zurück durch die Sätze blättern, auch nach dem Ende. Zur Liste geht es oben */
+  const where = el('div', 'f-where');
+  where.appendChild(el('h2', '', 'Einheit geschafft'));
+  const arrows = el('div', 'f-arrows');
+  const back = el('button', 'f-arrow', '‹'); back.type = 'button';
+  back.setAttribute('aria-label', 'Zurück zu den Sätzen'); back.title = 'Zurück zu den Sätzen';
+  back.addEventListener('click', function () { S.focusIdx = total - 1; saveTick(); render(); window.scrollTo(0, 0); });
+  arrows.appendChild(back); where.appendChild(arrows);
+  c.appendChild(where);
   c.appendChild(el('p', '', 'Alle ' + total + ' Sätze sind eingetragen und gespeichert.'));
-  const b = el('button', 'linkish', 'In der Liste ansehen'); b.type = 'button';
-  b.addEventListener('click', function () { S.ui = 'liste'; try { localStorage.setItem(UI_KEY, 'liste'); } catch (err) { /* nichts */ } render(); window.scrollTo(0, 0); });
-  c.appendChild(b);
   wrap.appendChild(c);
 }
 
