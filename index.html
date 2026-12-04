@@ -131,6 +131,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .wo-chips { padding: 0 0 2px; }
 .wo-meta + .wo-chips { padding-top: 10px; }
 .chip-icon { display: grid; place-items: center; padding: 5px 14px; }
+.chips-row { display: flex; align-items: center; gap: 8px; }
+.chips-row .chips { flex: 1; }
+.rest-pill { flex: none; border: 0; border-radius: 999px; padding: 5px 12px; background: var(--wine); color: var(--surface); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.rest-pill[hidden] { display: none; }
+.f-check { color: var(--wine); font-weight: 700; margin-left: 6px; }
+.f-card.is-done { border-color: var(--gold-line); }
+.rest-btns .f-arrow { flex: none; }
 .chip-icon svg { width: 20px; height: 20px; display: block; }
 .chip {
   flex: none;
@@ -419,7 +426,7 @@ main { max-width: 720px; margin: 0 auto; padding: 18px 16px 120px; }
         <button class="tab" type="button" data-view="gewicht" aria-label="Gewicht" title="Gewicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 10a5 5 0 0 1 8 0"/><path d="M12 10.5l1.5-2"/></svg></button>
       </nav>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Ansicht wählen"></div>
+    <div class="chips-row"><div class="chips" id="chips" role="group" aria-label="Ansicht wählen"></div><button class="rest-pill" id="restPill" type="button" hidden aria-label="Zur Pause"></button></div>
   </div>
 </header>
 <main id="app"></main>
@@ -447,7 +454,6 @@ const EX = {
   schraegKH:    { n: 'Schrägbankdrücken mit Kurzhanteln', m: 'Brust · Trizeps', t: 'wr', comp: true, eq: 'kh', u: SL + 'dumbbell-incline-press/' },
   latzug:       { n: 'Latzug, schulterbreiter Griff', m: 'Rücken · Bizeps', t: 'wr', comp: true, eq: 'kabel', u: SL + 'lat-pulldown-with-pronated-grip/' },
   trizKopf:     { n: 'Trizepsstrecken über Kopf am Kabel', m: 'Trizeps', t: 'wr', eq: 'kabel', u: SL + 'overhead-cable-triceps-extension/' },
-  trizKopf2:    { n: 'Trizepsstrecken über Kopf, zwei Kabel', m: 'Trizeps', t: 'wr', eq: 'kabel', u: SL + 'overhead-cable-triceps-extension/' },
   curl:         { n: 'Schrägbank-Curl mit Kurzhanteln', m: 'Bizeps', t: 'wr', eq: 'kh', u: SL + 'incline-dumbbell-curl/' },
   seitstuetz:   { n: 'Seitstütz', m: 'Rumpf', t: 'time', u: SL + 'side-plank/' },
   handgelenk:   { n: 'Handgelenkbeugen mit Kurzhanteln', m: 'Unterarme', t: 'wr', eq: 'kh', u: SL + 'dumbbell-wrist-curl/' },
@@ -490,7 +496,6 @@ const CUE = {
   waden3: 'Unten 2 s halten, Hüfte mittig, links bestimmt das Satzende; dann halbe Wdh. unten, leichter Extrasatz links',
   schraeg: 'Bank auf 30°, unten tief in die Dehnung, Schulterblätter in die Arschtaschen',
   latzug: 'Gerade Stange im Obergriff, schulterbreit, Hände nur als Haken. Mit den Ellbogen ziehen, Schulterblätter in die Arschtaschen',
-  trizKopf2: 'Rollen auf Schulterhöhe, ein Griff pro Hand, Gewicht pro Seite. Ellbogen nach vorn, unten volle Dehnung',
   trizKopf: 'Kabel auf Schulterhöhe, Rücken zum Kabel. Ellbogen zeigen nach vorn, sie müssen nicht senkrecht über dem Kopf stehen, unten volle Dehnung',
   curl: 'Bank auf 45–60°, Arme hängen hinter dem Körper, langsam ablassen',
   seitstuetz: 'Hüfte nicht nach hinten, Unterarm in den Boden drücken, Schulter weg vom Ohr, Form vor Dauer, links zuerst, rechts gleich lang',
@@ -537,7 +542,7 @@ const WO = {
     e('1b', 'waden', 3, '8–12', { cue: CUE.waden1, extra: true }),
     e('2a', 'schraegKH', 3, '8–12', { warm: 1, cue: CUE.schraeg }),
     e('2b', 'latzug', 3, '10–12', { warm: 1, cue: CUE.latzug }),
-    e('3a', 'trizKopf2', 2, '10–15', { from30: 3, cue: CUE.trizKopf2 }),
+    e('3a', 'trizKopf', 2, '10–15', { from30: 3, cue: CUE.trizKopf }),
     e('3b', 'curl', 2, '10–15', { from30: 3, cue: CUE.curl }),
     e('4a', 'seitstuetz', 3, '20–40', { side: true, cue: CUE.seitstuetz }),
     e('4b', 'handgelenk', 2, '15–20', { cue: CUE.handgelenk1 }),
@@ -549,7 +554,7 @@ const WO = {
     e('1b', 'waden', 3, '8–12', { cue: CUE.waden1, extra: true }),
     e('2a', 'bankKH', 3, '8–12', { warm: 1, cue: CUE.bank }),
     e('2b', 'ruderBauch', 3, '10–12', { warm: 1, cue: CUE.ruder }),
-    e('3a', 'trizKopf2', 2, '10–15', { from30: 3, cue: CUE.trizKopf2 }),
+    e('3a', 'trizKopf', 2, '10–15', { from30: 3, cue: CUE.trizKopf }),
     e('3b', 'curl', 2, '10–15', { from30: 3, cue: CUE.curl }),
     e('4a', 'dips', 2, '8–12', { name: 'Dips am Dip-Assistenten', cue: CUE.dips1 }),
     e('4b', 'carry', 4, '30', { side: true, cue: CUE.carry1 }),
@@ -573,7 +578,7 @@ const WO = {
     e('2a', 'beinpresse', 3, '10–15', { warm: 1, cue: CUE.beinpresse }),
     e('2b', 'knieheben', 3, '8–12', { cue: CUE.knieheben }),
     e('3a', 'hammer', 4, '10–12', { cue: CUE.hammer }),
-    e('3b', 'trizKopf2', 4, '10–15', { cue: CUE.trizKopf2 }),
+    e('3b', 'trizKopf', 4, '10–15', { cue: CUE.trizKopf }),
     e('4a', 'carry', 3, '30–40', { side: true, cue: CUE.carry2 }),
     e('4b', 'facepull', 3, '12–15', { cue: CUE.facepull }),
     e('5', 'nacken', 4, '15–25', { cue: CUE.nacken })
@@ -585,7 +590,7 @@ const WO = {
     e('2b', 'klimmzug', 3, '6–10', { warm: 1, cue: CUE.klimmzug }),
     e('3a', 'fliegende', 2, '12–15', { cue: CUE.fliegende }),
     e('3b', 'rudernEinarm', 2, '10–12', { side: true, cue: CUE.rudernEinarm }),
-    e('4a', 'trizKopf2', 4, '10–15', { cue: CUE.trizKopf2 }),
+    e('4a', 'trizKopf', 4, '10–15', { cue: CUE.trizKopf }),
     e('4b', 'curl', 4, '10–15', { cue: CUE.curl }),
     e('5a', 'seitheben', 4, '12–20', { cue: CUE.seitheben }),
     e('5b', 'handgelenk', 2, '15–20', { cue: CUE.handgelenk2 })
@@ -952,6 +957,7 @@ function importData(file) {
         S.sessions[id] = x;
         if (S.mode === 'db') scheduleSave(id, 50);
       });
+      migrate(S.sessions);
       lsSave();
       setStatus('Sicherung geladen: ' + added + ' neue und ' + updated + ' aktualisierte Einheiten' + (wAdded ? ', ' + wAdded + (wAdded === 1 ? ' Gewicht' : ' Gewichte') : ''));
     } catch (err) {
@@ -1038,8 +1044,22 @@ document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden') Object.keys(dirty).forEach(function (id) { if (dirty[id]) flush(id); });
 });
 
+/* Alte Übungen umziehen: „Trizeps über Kopf, zwei Kabel“ ging am Gerät nicht, die Werte gehören zur Übung am Seil */
+function migrate(sessions) {
+  const changed = [];
+  Object.keys(sessions || {}).forEach(function (id) {
+    const x = sessions[id];
+    if (!x || !x.ex || !x.ex.trizKopf2) return;
+    if (!x.ex.trizKopf) x.ex.trizKopf = x.ex.trizKopf2;
+    delete x.ex.trizKopf2;
+    x.upd = Date.now();
+    changed.push(id);
+  });
+  return changed;
+}
 async function initStore() {
   S.sessions = lsLoad();
+  if (migrate(S.sessions).length) lsSave();
   let db = null, user = null, uid = null;
   try {
     if (!LOCAL_ONLY && window.claude && typeof window.claude.use === 'function') {
@@ -1077,6 +1097,7 @@ async function initStore() {
         setStatus('Gespeichert in deinem Konto');
       }
     }
+    migrate(S.sessions).forEach(function (id) { scheduleSave(id, 50); });
     S.loaded = true;
     lsSave();
     requestRender();
@@ -1095,14 +1116,14 @@ function sid(date, wid) { return date + '_' + wid; }
 /* Mini-Sätze ab Phase 2: ein Hauptsatz bis kurz vor Schluss, danach so viele Mini-Sätze à 3–5 Wiederholungen
    wie die Übung sonst Sätze hätte, dazwischen 5 Atemzüge. Nicht in der Entlastungswoche */
 /* Ab wann: Curls und Trizeps schon ab 14. Dezember zum Kennenlernen, der Rest ab Phase 2 */
-const MYO_EX = { curl: '2026-12-14', trizKopf2: '2026-12-14', hammer: '2026-12-29', trizDrueck: '2026-12-29', seitheben: '2026-12-29' };
+const MYO_EX = { curl: '2026-12-14', trizKopf: '2026-12-14', hammer: '2026-12-29', trizDrueck: '2026-12-29', seitheben: '2026-12-29' };
 const MYO_REST = 15;
 function isMyo(item, date) {
   const dt = date || S.date;
   return !item.home && !!MYO_EX[item.ex] && dt >= MYO_EX[item.ex] && !isDeload(dt);
 }
 /* Ziehen die Ellbogen (⚡ heute oder beim letzten Mal), gibt es bei den Armübungen nur 2 Mini-Sätze, bis es ruhig ist */
-const MYO_ARM = { curl: 1, hammer: 1, trizDrueck: 1, trizKopf2: 1 };
+const MYO_ARM = { curl: 1, hammer: 1, trizDrueck: 1, trizKopf: 1 };
 function myoMinis(item) {
   const n = plannedSets(item, S.date);
   if (!MYO_ARM[item.ex]) return n;
@@ -1181,7 +1202,6 @@ function startWeight(item) {
   }
   let v;
   switch (id) {
-    case 'trizKopf2': v = refWeight('trizKopf'); if (!v) return { w: 4.5, text: '4,5 kg pro Seite' }; v = lNearest(TOWER_LIST, v * 0.5); return { w: v, text: fmtNum(v) + ' kg pro Seite, etwa die Hälfte vom Seil' };
     case 'trizDrueck': v = refWeight('trizKopf'); if (!v) return { w: 11, text: '11 kg' }; v = lNearest(TOWER_LIST, v * 1.3); return { w: v, text: fmtNum(v) + ' kg, etwas mehr als beim Trizepsstrecken über Kopf' };
     case 'hammer': v = refWeight('curl'); return v ? { w: kh(v), text: 'etwa ' + fmtNum(kh(v)) + ' kg, so viel wie beim Schrägbank-Curl' } : null;
     case 'rudernEinarm': v = refWeight('ruderBauch'); return v ? { w: kh(v * 1.2), text: 'etwa ' + fmtNum(kh(v * 1.2)) + ' kg, etwas mehr als beim Rudern auf der Schrägbank' } : null;
@@ -1419,7 +1439,7 @@ function wUnit(exId, v, mode) {
   return kgTxt(exId, v);
 }
 
-const STOP_RULE = 'Hör erst auf, wenn noch 1–3 sauber gingen, auch über der oberen Zahl. So findet die App dein Gewicht';
+const STOP_RULE = 'Bis noch 1–3 sauber gingen, auch über der oberen Zahl';
 /* Reserve-Knöpfe: Anzeige und der Wert, mit dem gerechnet wird */
 const RIR_OPTS = [['0', 0], ['1–2', 1.5], ['3–4', 3.5], ['5–9', 7], ['10+', 12]];
 function rirLabel(v) {
@@ -1462,8 +1482,7 @@ function sessionAdjust(item, i) {
   if (nw === null) return null;
   useListFor(item.ex);
   const done = fmtNum(num(prev.r)) + ' Wdh.' + (typeof prev.rir === 'number' ? ', noch ' + rirLabel(prev.rir) + ' übrig' : '');
-  return { w: nw, up: up, text: 'Satz ' + (j + 1) + ' lag deutlich ' + (up ? 'über ' + rg.hi : 'unter ' + rg.lo) + ' (' + done + ')' +
-    ': nimm jetzt ' + wUnit(item.ex, nw, mode) + ' und versuch wieder ' + rg.lo + '–' + rg.hi };
+  return { w: nw, up: up, text: 'Satz ' + (j + 1) + ' ' + (up ? 'weit über ' + rg.hi : 'weit unter ' + rg.lo) + ': jetzt ' + wUnit(item.ex, nw, mode) };
 }
 
 /* Nach längerer Pause etwas leichter einsteigen */
@@ -1545,7 +1564,7 @@ function suggestion(item) {
   }
   if (!last) {
     const st = startWeight(item);
-    if (st) { res.w = st.w; res.text = 'Erstes Mal, ' + st.text + '. Passt die untere Zahl nicht sauber, nimm weniger; war es leicht, mach mehr Wiederholungen und trag sie ein'; return res; }
+    if (st) { res.w = st.w; res.text = 'Erstes Mal: ' + st.text; return res; }
     if (t === 'wr' || t === 'carry') res.text = item.ex === 'nacken' ? 'Erste Woche nur mit dem Kopfgewicht' : 'Starte mit einem Gewicht, bei dem du ' + rg.lo + ' sauber schaffst';
     else if (t === 'assist') res.text = 'Starte mit so viel Hilfe, dass du ' + rg.lo + ' sauber schaffst';
     return res;
@@ -1579,14 +1598,9 @@ function suggestion(item) {
     const twice = all.length > 1 && !!all[1].data.pain;
     if (twice) { res.text = 'Zweimal hintereinander gezwickt: tausch die Übung gegen eine ähnliche an der Maschine'; return res; }
     if (t === 'time' || t === 'reps') { res.text = 'Letztes Mal hat es gezwickt: heute nicht mehr als letztes Mal. Zwickt es wieder, tausch die Übung'; return res; }
-    if (w !== null) {
-      if (t === 'assist') res.next = last.data.mode === 'zusatz' ? Math.max(0, w - 2) : moreHelp(w);
-      else res.next = lighter(item, w);
-    }
-    res.text = 'Letztes Mal hat es gezwickt: heute nicht steigern, lieber etwas weniger' +
-      (res.next !== undefined && w !== null && res.next !== w ? ', etwa ' + fmtNum(res.next) + ' kg' + (t === 'assist' && last.data.mode !== 'zusatz' ? ' Hilfe' : '') : '') +
-      (isMyo(item) && MYO_ARM[item.ex] ? ', und nur 2 Mini-Sätze' : '') +
-      '. Zwickt es wieder, tausch die Übung';
+    /* Einmal gezwickt: Gewicht halten, nicht senken. Zieht es wieder, nimmst du selbst weniger */
+    if (w !== null) res.next = w;
+    res.text = 'Letztes Mal hat es gezwickt: heute nicht steigern' + (isMyo(item) && MYO_ARM[item.ex] ? ', nur 2 Mini-Sätze' : '');
     return res;
   }
   const planned = last.data.planned || sets.length;
@@ -1597,7 +1611,7 @@ function suggestion(item) {
   }
   if (t === 'reps') {
     if (item.ex === 'knieWand') { res.text = ''; return res; }
-    if (!allTop) { res.text = 'Mehr Wiederholungen als letztes Mal'; return res; }
+    if (!allTop) { res.text = ''; return res; }
     if (item.ex === 'liegestuetz') res.text = 'Mehr als 12 geschafft: heute Füße erhöht';
     else if (item.ex === 'knieheben') res.text = 'Obere Zahl geschafft: Zeit für Beinheben';
     else res.text = 'Obere Zahl geschafft: etwas weiter rollen, solange der Rücken nicht durchhängt';
@@ -1605,8 +1619,8 @@ function suggestion(item) {
   }
   if (t === 'carry') {
     if (w !== null && w < 12) { res.next = 15; res.text = 'Für Rumpf und Griff ist das noch viel zu leicht. Nimm heute etwa 15 kg. Bleibst du damit nicht aufrecht oder kippst zur Seite, nimm 12 kg'; return res; }
-    if (allTop && w !== null) { res.next = khNext(w); res.text = 'Ganze Strecke geschafft: heute ' + kgTxt(item.ex, res.next) + ', wenn du aufrecht geblieben bist'; return res; }
-    res.text = 'Gleiches Gewicht, etwas weiter';
+    if (allTop && w !== null) { res.next = khNext(w); res.text = 'Schwerer nur, wenn du aufrecht geblieben bist'; return res; }
+    res.text = '';
     return res;
   }
   /* Ab hier: Übungen mit Gewicht oder Hilfe. Gerechnet wird mit den Sätzen am Arbeitsgewicht */
@@ -1622,7 +1636,7 @@ function suggestion(item) {
   const myoNow = isMyo(item);
   const moreTxt = 'Gleiches Gewicht, ' + (myoNow ? 'im Hauptsatz ' : '') + 'mehr Wiederholungen als ' + topReps.map(fmtNum).join(' · ');
   if (w === null || !sp || rMed === null) {
-    res.text = allTopW ? 'Alle Sätze oben: heute etwas mehr Gewicht' : moreTxt;
+    res.text = allTopW ? 'Heute etwas mehr Gewicht' : '';
     return res;
   }
   const W = sp.to(w);
@@ -1631,17 +1645,17 @@ function suggestion(item) {
     const dn = downFrom(sp, w, rMed, rg);
     if (dn !== null) {
       res.next = dn; res.reps = [];
-      res.text = 'Letztes Mal deutlich unter ' + rg.lo + ' Wiederholungen: heute ' + wUnit(item.ex, dn, mode) + ', dann wieder hocharbeiten';
+      res.text = '';
       return res;
     }
   }
   if (!allTopW && !big) {
-    res.text = moreTxt + (myoInfo && myoInfo.easy ? '. Alle Mini-Sätze lagen bei 5: Geh im Hauptsatz näher ans Limit, bis nur noch 1–2 gingen' : '');
+    res.text = myoInfo && myoInfo.easy ? 'Mini-Sätze alle bei 5: im Hauptsatz näher ans Limit' : '';
     return res;
   }
   /* Hauptsatz oben, aber der Block ist eingebrochen: noch nicht schwerer */
   if (!big && myoInfo && !myoInfo.ok) {
-    res.text = 'Hauptsatz oben, aber die Mini-Sätze sind eingebrochen. Bleib bei ' + wUnit(item.ex, w, mode) + ', bis alle Mini-Sätze mindestens 4 schaffen';
+    res.text = 'Mini-Sätze eingebrochen: schwerer erst, wenn alle mindestens 4 schaffen';
     return res;
   }
   /* Reserve ist freiwillig: nur wenn eingetragen und bei einem Satz nichts mehr ging, wird nicht gesteigert */
@@ -1654,12 +1668,9 @@ function suggestion(item) {
     res.up = true; res.next = up;
     const pred = repsAt(W, rMed, sp.to(up));
     if (big) {
-      res.text = (myoNow ? 'Hauptsatz letztes Mal deutlich über der oberen Zahl: heute ' : 'Letztes Mal deutlich über der oberen Zahl: heute ') + wUnit(item.ex, up, mode) +
-        (ex.comp ? ', solange die Form sauber bleibt' : '') +
-        (myoNow ? '' : '. Liegt der erste Satz wieder bei ' + (rg.hi + 5) + ' oder mehr, legt die App im nächsten Satz nach');
+      res.text = ex.comp ? 'Großer Sprung: nur, solange die Form sauber bleibt' : '';
     } else {
-      res.text = (myoNow ? 'Hauptsatz oben und Mini-Sätze stabil: heute ' : 'Alle Sätze oben: heute ') + wUnit(item.ex, up, mode) + ', dann wieder ab ' + rg.lo + ' Wiederholungen' +
-        (pred < rg.lo - 0.5 ? '. Großer Schritt: Schaffst du damit erst weniger als ' + rg.lo + ', ist das in Ordnung' : '');
+      res.text = pred < rg.lo - 0.5 ? 'Großer Schritt: anfangs weniger als ' + rg.lo + ' ist in Ordnung' : '';
     }
     return res;
   }
@@ -1673,8 +1684,7 @@ function suggestion(item) {
   }
   const need = Math.max(rg.hi + 1, repsNeeded(W, s, rg.lo));
   const pct = Math.round((s - W) / W * 100);
-  res.text = 'Die nächste Stufe, ' + wUnit(item.ex, sp.from(s), mode) + ', ist ' + pct + ' % schwerer. Bleib bei ' + wUnit(item.ex, w, mode) +
-    ', bis du in allen Sätzen ' + need + ' Wiederholungen schaffst. Schaffst du in einem Satz ' + Math.max(need, rg.hi + 5) + ', geht es im nächsten Satz direkt schwerer';
+  res.text = 'Nächste Stufe ' + wUnit(item.ex, sp.from(s), mode) + ' ist ' + pct + ' % schwerer: erst ' + need + ' in allen Sätzen';
   return res;
 }
 function warmText(item, sug) {
@@ -1917,8 +1927,9 @@ function renderFree(app, ph) {
 function renderWorkout(app) {
   const wo = WO[S.wid];
   const head = el('div', 'wo-head' + (S.ui === 'schritt' ? ' compact' : ''));
-  /* Keine Überschrift: die gewählte Einheit oben in der Auswahl reicht */
-  head.appendChild(woChips());
+  /* Keine Überschrift: die gewählte Einheit oben in der Auswahl reicht.
+     Hast du in Schritt für Schritt schon angefangen, ist die Wahl getroffen und die Auswahl verschwindet */
+  if (!(S.ui === 'schritt' && slotOrder(wo).some(slotDone))) head.appendChild(woChips());
   const wd = weekday(S.date);
   if (S.ui !== 'schritt') head.appendChild(el('p', 'wo-meta', (wo.home ? 'Entlastungswoche zu Hause' : PHASE_NAME[wo.phase]) + ', ' + wo.time(S.date)));
   head.appendChild(statusEl());
@@ -2186,7 +2197,7 @@ function saveTick() {
   try {
     localStorage.setItem(TICK_KEY, JSON.stringify({ t: S.lastTick, slot: S.lastTickSlot, sid: sid(S.date, S.wid),
       restUntil: S.restUntil, restTotal: S.restTotal, restReason: S.restReason, focusIdx: S.focusIdx, restFrom: S.restFrom,
-      correcting: S.correcting, pausedNext: S.pausedNext, lastSet: S.lastSet || null }));
+      correcting: S.correcting, pausedNext: S.pausedNext, lastSet: S.lastSet || null, restHidden: !!S.restHidden }));
   } catch (err) { /* nichts */ }
 }
 function restoreTick() {
@@ -2198,6 +2209,7 @@ function restoreTick() {
     const saved = JSON.parse(localStorage.getItem(TICK_KEY) || 'null');
     if (!saved || saved.sid !== id) return;
     if (saved.lastSet && !S.lastSet) S.lastSet = saved.lastSet;
+    if (saved.restHidden) S.restHidden = true;
     if (!S.lastTick && saved.t && Date.now() - saved.t < MAX_PAUSE_SEC * 1000) { S.lastTick = saved.t; S.lastTickSlot = saved.slot; }
     if (saved.restUntil && (saved.restUntil > Date.now() || saved.correcting)) {
       S.restUntil = saved.restUntil; S.restTotal = saved.restTotal || 60; S.restReason = saved.restReason || ''; S.focusIdx = saved.focusIdx; S.restFrom = saved.restFrom === undefined ? null : saved.restFrom;
@@ -2205,7 +2217,7 @@ function restoreTick() {
     }
   } catch (err) { /* nichts */ }
 }
-function resetFocus() { S.lastSet = null; S.showOpen = false; S.wrapNote = false; S.focusIdx = null; S.restUntil = null; S.lastTick = null; S.lastTickSlot = null; S.tickFor = null; S.restFrom = null; S.pausedNext = null; S.correcting = false; }
+function resetFocus() { S.restHidden = false; S.lastSet = null; S.showOpen = false; S.wrapNote = false; S.focusIdx = null; S.restUntil = null; S.lastTick = null; S.lastTickSlot = null; S.tickFor = null; S.restFrom = null; S.pausedNext = null; S.correcting = false; }
 
 /* Satz als erledigt markieren; false, wenn noch etwas fehlt */
 function markDone(item, i, inputs) {
@@ -2320,6 +2332,35 @@ async function requestWake() {
 }
 function releaseWake() { try { if (wake) wake.release(); } catch (err) { /* nichts */ } wake = null; }
 function fmtClock(ms) { const sec = Math.ceil(ms / 1000); return Math.floor(sec / 60) + ':' + pad(sec % 60); }
+/* Kleine Pause oben: sichtbar, wenn die große gerade nicht zu sehen ist. Antippen führt zu ihr */
+function restPillTick() {
+  const pill = document.getElementById('restPill');
+  if (!pill) return;
+  const left = S.restUntil ? S.restUntil - Date.now() : 0;
+  const bigShown = S.ui === 'schritt' && !S.restHidden && !S.correcting;
+  const show = S.view === 'heute' && left > 0 && !bigShown;
+  pill.hidden = !show;
+  if (show) pill.textContent = fmtClock(left);
+  /* Pause läuft im Hintergrund ab: kurz Bescheid geben, ohne die Seite neu aufzubauen */
+  if (S.restUntil && left <= 0 && !bigShown && !S.correcting) {
+    if (!S.restBeeped && left > -5000 && document.visibilityState === 'visible') alertEnd();
+    S.restUntil = null; S.restHidden = false; S.restBeeped = false; saveTick();
+    pill.hidden = true;
+  }
+}
+setInterval(restPillTick, 500);
+(function () {
+  const pill = document.getElementById('restPill');
+  if (!pill) return;
+  pill.addEventListener('click', function () {
+    clearInterval(correctLoop);
+    if (S.correcting && S.pausedNext !== null && S.pausedNext !== undefined) S.focusIdx = S.pausedNext;
+    S.correcting = false; S.pausedNext = null; S.restHidden = false;
+    S.view = 'heute'; S.ui = 'schritt';
+    try { localStorage.setItem(UI_KEY, 'schritt'); } catch (err) { /* nichts */ }
+    saveTick(); render(); window.scrollTo(0, 0);
+  });
+})();
 function drawRest() {
   const left = Math.max(0, (S.restUntil || 0) - Date.now());
   const tEl = document.getElementById('restTime'), fEl = document.getElementById('restFill');
@@ -2358,15 +2399,15 @@ function renderFocus(app, wo) {
   const wrap = el('section', 'focus');
   wrap.setAttribute('aria-label', 'Schritt für Schritt');
   const pr = el('div', 'f-progress');
-  const prLine = el('span', 'f-prline', doneCount + ' von ' + total + ' Sätzen erledigt');
+  const prLine = el('span', 'f-prline', doneCount + '/' + total);
   pr.appendChild(prLine);
   const bar = el('div', 'f-bar'); const fill = el('i');
   fill.style.width = (total ? Math.round(doneCount / total * 100) : 0) + '%';
   bar.appendChild(fill); pr.appendChild(bar); wrap.appendChild(pr);
   app.appendChild(wrap);
 
-  if (!S.correcting && S.restUntil && S.restUntil > Date.now()) { renderRest(wrap, order); startRestLoop(); return; }
-  if (!S.correcting && S.restUntil) { S.restUntil = null; saveTick(); }
+  if (!S.correcting && !S.restHidden && S.restUntil && S.restUntil > Date.now()) { renderRest(wrap, order); startRestLoop(); return; }
+  if (!S.correcting && S.restUntil && S.restUntil <= Date.now()) { S.restUntil = null; S.restHidden = false; saveTick(); }
 
   if (S.showOpen) { renderOpen(wrap, order); return; }
   const idx = currentIndex(order);
@@ -2375,7 +2416,7 @@ function renderFocus(app, wo) {
   const slot = order[idx], item = slot.item, ex = EX[item.ex], t = ex.t;
   const skipped = order.filter(function (x, n) { return n < idx && !slotDone(x); }).length;
   if (skipped) {
-    const so = el('button', 'linkish f-open', skipped + (skipped === 1 ? ' Satz übersprungen' : ' Sätze übersprungen') + ', ansehen');
+    const so = el('button', 'linkish f-open', skipped + ' übersprungen');
     so.type = 'button';
     so.addEventListener('click', function () { S.showOpen = true; render(); window.scrollTo(0, 0); });
     prLine.appendChild(document.createTextNode(' '));
@@ -2388,17 +2429,18 @@ function renderFocus(app, wo) {
   where.appendChild(el('span', 'f-num', item.k));
   const sl = el('span', 'f-set');
   sl.appendChild(el('b', '', setLabelOf(order, slot)));
-  if (slotDone(slot)) sl.appendChild(document.createTextNode(', erledigt'));
+  if (slotDone(slot)) { const ck = el('span', 'f-check', '✓'); ck.setAttribute('aria-label', 'erledigt'); ck.title = 'erledigt'; sl.appendChild(ck); card.classList.add('is-done'); }
   where.appendChild(sl);
   const goTo = function (n) {
     clearInterval(correctLoop);
-    S.correcting = false; S.pausedNext = null; S.restUntil = null; S.wrapNote = false;
+    S.correcting = false; S.pausedNext = null; S.wrapNote = false;
+    if (S.restUntil && S.restUntil > Date.now()) S.restHidden = true; else S.restUntil = null;
     if (n >= total) { if (order.some(function (x) { return !slotDone(x); })) S.showOpen = true; else S.focusIdx = null; }
     else S.focusIdx = Math.max(0, n);
     /* Übersprungen und als Nächstes kommt dieselbe Übung wie eben: Pause, bis 2 Minuten seit deren letztem Satz um sind */
     const ls = S.lastSet, tgt = n < total ? order[n] : null;
     if (n > idx && ls && tgt && !slotDone(tgt) && tgt.item.ex === ls.ex && !isMyo(tgt.item) && Date.now() - ls.at < SAME_EX_REST * 1000) {
-      S.restUntil = ls.at + SAME_EX_REST * 1000; S.restTotal = SAME_EX_REST; S.restFrom = ls.idx; S.restBeeped = false;
+      S.restUntil = ls.at + SAME_EX_REST * 1000; S.restTotal = SAME_EX_REST; S.restFrom = ls.idx; S.restBeeped = false; S.restHidden = false;
       S.restReason = 'Gleiche Übung: 2 Minuten seit dem letzten Satz';
     }
     saveTick(); render(); window.scrollTo(0, 0);
@@ -2425,8 +2467,8 @@ function renderFocus(app, wo) {
   if (slot.i === 0 && item.warm) {
     const w = el('div', 'f-warm');
     const wtxt = t === 'assist'
-      ? (item.warm === 2 ? 'Vorher aufwärmen mit mehr Hilfe: ein Satz × 8, ein Satz × 4' : 'Vorher aufwärmen mit mehr Hilfe: ein Satz × 8')
-      : 'Vorher aufwärmen: ' + warmText(item, sug).replace(/^\+ [12] Aufwärms(atz|ätze): /, '');
+      ? (item.warm === 2 ? 'Aufwärmen mit mehr Hilfe: × 8, × 4' : 'Aufwärmen mit mehr Hilfe: × 8')
+      : 'Aufwärmen: ' + warmText(item, sug).replace(/^\+ [12] Aufwärms(atz|ätze): /, '');
     w.appendChild(el('p', '', wtxt));
     w.firstChild.style.margin = '0';
     card.appendChild(w);
@@ -2438,7 +2480,7 @@ function renderFocus(app, wo) {
   else {
     const bits = [];
     if (item.note) bits.push(item.note);
-    if (myo) bits.push(slot.i === 0 ? 'Bis noch 1–2 gingen, danach Mini-Sätze mit 5 Atemzügen Pause' : 'Gleiches Gewicht. Schaffst du keine 3 mehr, ist der Block vorbei');
+    if (myo) bits.push(slot.i === 0 ? 'Bis noch 1–2 gingen, dann Mini-Sätze mit 5 Atemzügen Pause' : 'Gleiches Gewicht, Schluss bei unter 3');
     else if ((t === 'wr' || t === 'assist') && !item.home && !isDeload(S.date)) bits.push(STOP_RULE);
     if (bits.length) tg.appendChild(document.createTextNode(' ' + bits.join('. ')));
   }
@@ -2574,7 +2616,7 @@ function renderFocus(app, wo) {
     if (!wasDone) {
       const plan = restPlan(slot, order[ni]);
       S.restFrom = idx;
-      S.restUntil = Date.now() + plan.sec * 1000; S.restTotal = plan.sec; S.restReason = plan.why; S.restBeeped = false;
+      S.restUntil = Date.now() + plan.sec * 1000; S.restTotal = plan.sec; S.restReason = plan.why; S.restBeeped = false; S.restHidden = false;
     }
     saveTick();
     render(); window.scrollTo(0, 0);
@@ -2608,10 +2650,10 @@ function renderFocus(app, wo) {
 
 function renderRest(wrap, order) {
   const box = el('div', 'rest');
-  box.appendChild(el('p', 'rest-label', 'Pause'));
   const tm = el('div', 'rest-time'); tm.id = 'restTime'; tm.setAttribute('role', 'timer'); box.appendChild(tm);
   const b = el('div', 'rest-bar'); const f = el('i'); f.id = 'restFill'; b.appendChild(f); box.appendChild(b);
-  box.appendChild(el('p', 'rest-why', S.restReason));
+  /* Begründung nur, wenn die Pause anders ist als die übliche Minute im Wechsel */
+  if (S.restReason && S.restReason !== 'Eine Minute, dann im Wechsel weiter') box.appendChild(el('p', 'rest-why', S.restReason));
   const prev = S.restFrom !== null ? order[S.restFrom] : null;
   if (prev && slotDone(prev)) {
     const pd = exData(prev.item, false);
@@ -2621,29 +2663,31 @@ function renderRest(wrap, order) {
       const unit = prev.i === 'x' ? ' Wdh.' : (t === 'time' ? ' s' : t === 'carry' ? ' m' : ' Wdh.');
       const wtxt = num(row.w) !== null ? fmtNum(num(row.w)) + ' kg' + (t === 'assist' && pd.mode !== 'zusatz' && prev.i !== 'x' ? ' Hilfe' : '') + ', ' : '';
       const rirTxt = typeof row.rir === 'number' ? ', noch ' + rirLabel(row.rir) : '';
-      box.appendChild(el('p', 'rest-logged', 'Eingetragen: ' + prev.item.k + ' ' + exName(prev.item) + ', ' + setLabelOf(order, prev) + ': ' + wtxt + fmtNum(num(row[k])) + unit + rirTxt));
+      box.appendChild(el('p', 'rest-logged', '✓ ' + prev.item.k + ' · ' + (wtxt ? wtxt.replace(/, $/, '') + ' × ' : '') + fmtNum(num(row[k])) + (wtxt && unit === ' Wdh.' ? '' : unit) + rirTxt));
       box.appendChild(noteArea(prev.item, 'f-note rest-note', prev.i));
     }
   }
   const btns = el('div', 'rest-btns');
   if (prev) {
-    const back = el('button', '', 'Zurück'); back.type = 'button';
-    back.setAttribute('aria-label', 'Zurück zum letzten Satz, um ihn zu ändern');
+    const back = el('button', 'f-arrow', '‹'); back.type = 'button';
+    back.setAttribute('aria-label', 'Zurück zum letzten Satz, um ihn zu ändern'); back.title = 'Letzten Satz ändern';
     back.addEventListener('click', function () {
       S.correcting = true; S.correctAlerted = false; S.pausedNext = S.focusIdx; S.focusIdx = S.restFrom;
       saveTick(); render(); window.scrollTo(0, 0);
     });
     btns.appendChild(back);
   }
-  const end = el('button', 'primary', 'Pause beenden'); end.type = 'button';
-  end.addEventListener('click', function () { S.restUntil = null; saveTick(); render(); window.scrollTo(0, 0); });
+  /* Weiter zum nächsten Satz; die Pause läuft oben klein weiter */
+  const end = el('button', 'f-arrow', '›'); end.type = 'button';
+  end.setAttribute('aria-label', 'Weiter zum nächsten Satz, Pause läuft weiter'); end.title = 'Weiter, Pause läuft weiter';
+  end.addEventListener('click', function () { S.restHidden = true; saveTick(); render(); window.scrollTo(0, 0); });
   btns.appendChild(end); box.appendChild(btns);
   const next = order[S.focusIdx];
   if (next) {
     const pv = el('div', 'rest-next');
     pv.appendChild(el('span', '', 'Als Nächstes'));
     pv.appendChild(el('b', '', next.item.k + ' ' + exName(next.item)));
-    let info = setLabelOf(order, next) + ', Ziel ' + (next.i === 'x' ? 'Extrasatz links' : targetOf(next.item));
+    let info = setLabelOf(order, next) + ' · ' + (next.i === 'x' ? 'Extrasatz links' : targetOf(next.item));
     const sg = suggestion(next.item);
     pv.appendChild(el('span', '', info));
     const tN = EX[next.item.ex].t;
