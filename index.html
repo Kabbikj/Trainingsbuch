@@ -138,6 +138,10 @@ button, input, textarea { font: inherit; color: inherit; }
 .f-check { color: var(--wine); font-weight: 700; margin-left: 6px; }
 .f-card.is-done { border-color: var(--gold-line); }
 .rest-btns .f-arrow { flex: none; }
+.f-arrow.f-arrow-go { background: var(--wine); color: var(--surface); border-color: var(--wine); }
+.f-rule { margin: 2px 0 8px; color: var(--muted); font-size: 14px; }
+.f-info { border: 0; background: none; color: var(--wine); font: inherit; font-size: 16px; padding: 0 2px; cursor: pointer; vertical-align: baseline; }
+.f-why { margin: -4px 0 10px; font-size: 14px; color: var(--muted); }
 .chip-icon svg { width: 20px; height: 20px; display: block; }
 .chip {
   flex: none;
@@ -506,7 +510,7 @@ const CUE = {
   rdl1: 'Hüfte nach hinten schieben, Rücken bleibt gerade, Zug hinten im Oberschenkel',
   rdl2: 'Hüfte nach hinten schieben, Rücken bleibt gerade, Hanteln nah an den Beinen, Zug hinten im Oberschenkel',
   bank: 'Füße fest am Boden, Schulterblätter in die Arschtaschen, Hanteln zur Brustwarze, Ellbogen 45°',
-  ruder: 'Bank auf 30–45°, vorn die Schultern mitgehen lassen, hinten 1 s halten',
+  ruder: 'Bank auf 30–45°, vorn die Schultern mitgehen lassen, hinten Schulterblätter zusammen, 1 s halten',
   dips1: 'Oberkörper leicht nach vorn, nur so tief, wie es für die Schultern angenehm ist',
   dips2: 'Oberkörper leicht nach vorn, nur so tief, wie es für die Schultern angenehm ist; später Zusatzgewicht am Gürtel',
   liegTriz: 'Kurzhanteln im Hammergriff neben den Kopf senken, Oberarme fest, nur so tief, wie die Ellbogen ruhig bleiben',
@@ -1550,6 +1554,12 @@ function suggestion(item) {
     }
   }
   let last = refEntry(item.ex);
+  /* Ging die Übung zuletzt gar nicht (nichts als erledigt markiert), zählt das letzte richtige Mal; ein ⚡ von damals gilt weiter */
+  if (last && !loggedSets(last.data, t).some(function (x) { return x.d; })) {
+    const painNow = !!last.data.pain;
+    const ok = entriesFor(item.ex).find(function (e) { return !e.deload && loggedSets(e.data, t).some(function (x) { return x.d; }); });
+    last = ok ? (painNow ? { id: ok.id, date: ok.date, w: ok.w, deload: ok.deload, upd: ok.upd, data: Object.assign({}, ok.data, { pain: true }) } : ok) : null;
+  }
   /* Mini-Sätze: gerechnet wird mit dem Hauptsatz, die Mini-Sätze dienen als Kontrolle */
   let myoInfo = null;
   if (last && isMyo(item)) {
@@ -1564,7 +1574,7 @@ function suggestion(item) {
   }
   if (!last) {
     const st = startWeight(item);
-    if (st) { res.w = st.w; res.text = 'Erstes Mal: ' + st.text; return res; }
+    if (st) { res.w = st.w; res.text = 'Erstes Mal: ' + st.text; res.why = 'Abgeleitet von einer verwandten Übung, bewusst eher leicht. Passt die untere Zahl nicht sauber, nimm weniger; war es leicht, mach mehr Wiederholungen und trag sie ein'; return res; }
     if (t === 'wr' || t === 'carry') res.text = item.ex === 'nacken' ? 'Erste Woche nur mit dem Kopfgewicht' : 'Starte mit einem Gewicht, bei dem du ' + rg.lo + ' sauber schaffst';
     else if (t === 'assist') res.text = 'Starte mit so viel Hilfe, dass du ' + rg.lo + ' sauber schaffst';
     return res;
@@ -1601,6 +1611,7 @@ function suggestion(item) {
     /* Einmal gezwickt: Gewicht halten, nicht senken. Zieht es wieder, nimmst du selbst weniger */
     if (w !== null) res.next = w;
     res.text = 'Letztes Mal hat es gezwickt: heute nicht steigern' + (isMyo(item) && MYO_ARM[item.ex] ? ', nur 2 Mini-Sätze' : '');
+    res.why = 'Nach einem ⚡ bleibt das Gewicht vom letzten Mal. Zieht es wieder, nimm selbst weniger und tipp erneut auf ⚡. Zweimal hintereinander: Übung tauschen';
     return res;
   }
   const planned = last.data.planned || sets.length;
@@ -1611,7 +1622,7 @@ function suggestion(item) {
   }
   if (t === 'reps') {
     if (item.ex === 'knieWand') { res.text = ''; return res; }
-    if (!allTop) { res.text = ''; return res; }
+    if (!allTop) { res.text = ''; res.why = 'Noch nicht alle Sätze oben: gleiches Niveau, mehr Wiederholungen als letztes Mal'; return res; }
     if (item.ex === 'liegestuetz') res.text = 'Mehr als 12 geschafft: heute Füße erhöht';
     else if (item.ex === 'knieheben') res.text = 'Obere Zahl geschafft: Zeit für Beinheben';
     else res.text = 'Obere Zahl geschafft: etwas weiter rollen, solange der Rücken nicht durchhängt';
@@ -1619,8 +1630,8 @@ function suggestion(item) {
   }
   if (t === 'carry') {
     if (w !== null && w < 12) { res.next = 15; res.text = 'Für Rumpf und Griff ist das noch viel zu leicht. Nimm heute etwa 15 kg. Bleibst du damit nicht aufrecht oder kippst zur Seite, nimm 12 kg'; return res; }
-    if (allTop && w !== null) { res.next = khNext(w); res.text = 'Schwerer nur, wenn du aufrecht geblieben bist'; return res; }
-    res.text = '';
+    if (allTop && w !== null) { res.next = khNext(w); res.text = 'Schwerer nur, wenn du aufrecht geblieben bist'; res.why = 'Ganze Strecke in allen Sätzen geschafft: eine Stufe schwerer'; return res; }
+    res.text = ''; res.why = 'Noch nicht die ganze Strecke in allen Sätzen: gleiches Gewicht, etwas weiter';
     return res;
   }
   /* Ab hier: Übungen mit Gewicht oder Hilfe. Gerechnet wird mit den Sätzen am Arbeitsgewicht */
@@ -1636,7 +1647,7 @@ function suggestion(item) {
   const myoNow = isMyo(item);
   const moreTxt = 'Gleiches Gewicht, ' + (myoNow ? 'im Hauptsatz ' : '') + 'mehr Wiederholungen als ' + topReps.map(fmtNum).join(' · ');
   if (w === null || !sp || rMed === null) {
-    res.text = allTopW ? 'Heute etwas mehr Gewicht' : '';
+    res.text = allTopW ? 'Heute etwas mehr Gewicht' : ''; res.why = moreTxt;
     return res;
   }
   const W = sp.to(w);
@@ -1645,17 +1656,18 @@ function suggestion(item) {
     const dn = downFrom(sp, w, rMed, rg);
     if (dn !== null) {
       res.next = dn; res.reps = [];
-      res.text = '';
+      res.text = ''; res.why = 'Letztes Mal deutlich unter ' + rg.lo + ' Wiederholungen: heute ' + wUnit(item.ex, dn, mode) + ', dann wieder hocharbeiten';
       return res;
     }
   }
   if (!allTopW && !big) {
-    res.text = myoInfo && myoInfo.easy ? 'Mini-Sätze alle bei 5: im Hauptsatz näher ans Limit' : '';
+    res.text = myoInfo && myoInfo.easy ? 'Mini-Sätze alle bei 5: im Hauptsatz näher ans Limit' : ''; res.why = moreTxt;
     return res;
   }
   /* Hauptsatz oben, aber der Block ist eingebrochen: noch nicht schwerer */
   if (!big && myoInfo && !myoInfo.ok) {
     res.text = 'Mini-Sätze eingebrochen: schwerer erst, wenn alle mindestens 4 schaffen';
+    res.why = 'Der Hauptsatz war oben, aber mindestens ein Mini-Satz lag unter 4 oder der Block brach früh ab. Deshalb bleibt ' + wUnit(item.ex, w, mode) + ' noch';
     return res;
   }
   /* Reserve ist freiwillig: nur wenn eingetragen und bei einem Satz nichts mehr ging, wird nicht gesteigert */
@@ -1669,8 +1681,11 @@ function suggestion(item) {
     const pred = repsAt(W, rMed, sp.to(up));
     if (big) {
       res.text = ex.comp ? 'Großer Sprung: nur, solange die Form sauber bleibt' : '';
+      res.why = (myoNow ? 'Hauptsatz letztes Mal' : 'Letztes Mal') + ' deutlich über der oberen Zahl, deshalb heute ' + wUnit(item.ex, up, mode) +
+        ' (gerechnet aus Gewicht und Wiederholungen, Ziel ' + (rg.lo + 2) + ' bis kurz vor Schluss)' + (myoNow ? '' : '. Liegt der erste Satz wieder bei ' + (rg.hi + 5) + ' oder mehr, legt die App im nächsten Satz nach');
     } else {
       res.text = pred < rg.lo - 0.5 ? 'Großer Schritt: anfangs weniger als ' + rg.lo + ' ist in Ordnung' : '';
+      res.why = (myoNow ? 'Hauptsatz oben und Mini-Sätze stabil' : 'Alle Sätze oben') + ': heute ' + wUnit(item.ex, up, mode) + ', dann wieder ab ' + rg.lo + ' Wiederholungen';
     }
     return res;
   }
@@ -1685,6 +1700,8 @@ function suggestion(item) {
   const need = Math.max(rg.hi + 1, repsNeeded(W, s, rg.lo));
   const pct = Math.round((s - W) / W * 100);
   res.text = 'Nächste Stufe ' + wUnit(item.ex, sp.from(s), mode) + ' ist ' + pct + ' % schwerer: erst ' + need + ' in allen Sätzen';
+  res.why = 'Mit der nächsten Stufe kämst du voraussichtlich deutlich unter ' + rg.lo + '. Bleib bei ' + wUnit(item.ex, w, mode) + ', bis du in allen Sätzen ' + need +
+    ' schaffst. Schaffst du in einem Satz ' + Math.max(need, rg.hi + 5) + ', geht es im nächsten Satz direkt schwerer';
   return res;
 }
 function warmText(item, sug) {
@@ -2197,7 +2214,7 @@ function saveTick() {
   try {
     localStorage.setItem(TICK_KEY, JSON.stringify({ t: S.lastTick, slot: S.lastTickSlot, sid: sid(S.date, S.wid),
       restUntil: S.restUntil, restTotal: S.restTotal, restReason: S.restReason, focusIdx: S.focusIdx, restFrom: S.restFrom,
-      correcting: S.correcting, pausedNext: S.pausedNext, lastSet: S.lastSet || null, restHidden: !!S.restHidden }));
+      correcting: S.correcting, pausedNext: S.pausedNext, lastSet: S.lastSet || null, restHidden: !!S.restHidden, restTo: S.restTo === undefined ? null : S.restTo }));
   } catch (err) { /* nichts */ }
 }
 function restoreTick() {
@@ -2210,6 +2227,7 @@ function restoreTick() {
     if (!saved || saved.sid !== id) return;
     if (saved.lastSet && !S.lastSet) S.lastSet = saved.lastSet;
     if (saved.restHidden) S.restHidden = true;
+    if (saved.restTo !== undefined && saved.restTo !== null && (S.restTo === undefined || S.restTo === null)) S.restTo = saved.restTo;
     if (!S.lastTick && saved.t && Date.now() - saved.t < MAX_PAUSE_SEC * 1000) { S.lastTick = saved.t; S.lastTickSlot = saved.slot; }
     if (saved.restUntil && (saved.restUntil > Date.now() || saved.correcting)) {
       S.restUntil = saved.restUntil; S.restTotal = saved.restTotal || 60; S.restReason = saved.restReason || ''; S.focusIdx = saved.focusIdx; S.restFrom = saved.restFrom === undefined ? null : saved.restFrom;
@@ -2268,7 +2286,8 @@ function currentIndex(order) {
 }
 const SAME_EX_REST = 120;
 function restPlan(prev, next) {
-  if (next.i === 'x') return { sec: 90, why: 'Kurz durchatmen, dann der Extrasatz links' };
+  /* 1:30 nur, wenn der Extrasatz direkt nach der Wade kommt; wandert er in den nächsten Block, gilt die normale Minute */
+  if (next.i === 'x' && prev.item.ex === next.item.ex) return { sec: 90, why: 'Kurz durchatmen, dann der Extrasatz links' };
   if (prev.item.ex === next.item.ex && next.i !== 0 && isMyo(next.item)) return { sec: MYO_REST, why: '5 Atemzüge, dann der nächste Mini-Satz' };
   if (prev.item.ex === next.item.ex) return { sec: SAME_EX_REST, why: '2 Minuten bis zum nächsten Satz derselben Übung' };
   if (grp(prev.item) === grp(next.item) || next.i !== 0) return { sec: 60, why: 'Eine Minute, dann im Wechsel weiter' };
@@ -2432,6 +2451,13 @@ function renderFocus(app, wo) {
   if (slotDone(slot)) { const ck = el('span', 'f-check', '✓'); ck.setAttribute('aria-label', 'erledigt'); ck.title = 'erledigt'; sl.appendChild(ck); card.classList.add('is-done'); }
   where.appendChild(sl);
   const goTo = function (n) {
+    /* Läuft eine Pause, liegt sie zwischen dem erledigten und dem nächsten Satz: mit ‹ und › kommst du wieder hin */
+    if (S.restUntil && S.restUntil > Date.now() && S.restTo !== null && S.restTo !== undefined &&
+        ((idx === S.restTo && n === idx - 1 && !S.correcting) || (n === S.restTo && idx < S.restTo))) {
+      clearInterval(correctLoop);
+      S.correcting = false; S.pausedNext = null; S.focusIdx = S.restTo; S.restHidden = false;
+      saveTick(); render(); window.scrollTo(0, 0); return;
+    }
     clearInterval(correctLoop);
     S.correcting = false; S.pausedNext = null; S.wrapNote = false;
     if (S.restUntil && S.restUntil > Date.now()) S.restHidden = true; else S.restUntil = null;
@@ -2440,7 +2466,7 @@ function renderFocus(app, wo) {
     /* Übersprungen und als Nächstes kommt dieselbe Übung wie eben: Pause, bis 2 Minuten seit deren letztem Satz um sind */
     const ls = S.lastSet, tgt = n < total ? order[n] : null;
     if (n > idx && ls && tgt && !slotDone(tgt) && tgt.item.ex === ls.ex && !isMyo(tgt.item) && Date.now() - ls.at < SAME_EX_REST * 1000) {
-      S.restUntil = ls.at + SAME_EX_REST * 1000; S.restTotal = SAME_EX_REST; S.restFrom = ls.idx; S.restBeeped = false; S.restHidden = false;
+      S.restUntil = ls.at + SAME_EX_REST * 1000; S.restTotal = SAME_EX_REST; S.restFrom = ls.idx; S.restBeeped = false; S.restHidden = false; S.restTo = n;
       S.restReason = 'Gleiche Übung: 2 Minuten seit dem letzten Satz';
     }
     saveTick(); render(); window.scrollTo(0, 0);
@@ -2478,13 +2504,15 @@ function renderFocus(app, wo) {
   tg.appendChild(el('strong', '', slot.i === 'x' ? 'Extrasatz links' : (myo && slot.i >= 1 ? '3–5 Wdh.' + (item.side ? ' pro Seite' : '') : targetOf(item))));
   if (slot.i === 'x') tg.appendChild(document.createTextNode(' ' + EXTRA_WHY));
   else {
-    const bits = [];
-    if (item.note) bits.push(item.note);
-    if (myo) bits.push(slot.i === 0 ? 'Bis noch 1–2 gingen, dann Mini-Sätze mit 5 Atemzügen Pause' : 'Gleiches Gewicht, Schluss bei unter 3');
-    else if ((t === 'wr' || t === 'assist') && !item.home && !isDeload(S.date)) bits.push(STOP_RULE);
-    if (bits.length) tg.appendChild(document.createTextNode(' ' + bits.join('. ')));
+    if (item.note) tg.appendChild(document.createTextNode(' ' + item.note));
   }
   card.appendChild(tg);
+  /* Die Regel zum Satzende in eigener Zeile */
+  if (slot.i !== 'x') {
+    const rule = myo ? (slot.i === 0 ? 'Bis noch 1–2 gingen, dann Mini-Sätze mit 5 Atemzügen Pause' : 'Gleiches Gewicht, Schluss bei unter 3')
+      : ((t === 'wr' || t === 'assist') && !item.home && !isDeload(S.date) ? STOP_RULE : '');
+    if (rule) card.appendChild(el('p', 'f-rule', rule));
+  }
 
   const last = shownEntry(item);
   const adj = sessionAdjust(item, slot.i);
@@ -2496,7 +2524,16 @@ function renderFocus(app, wo) {
       const wtx = weightText(last.data, t);
       h.appendChild(el('span', 'f-last', 'Zuletzt: ' + (wtx ? wtx + ', ' : '') + setsText(last.data, t, item.side) + (last.data.pain ? ' (hat gezwickt)' : '')));
     }
-    card.appendChild(h);
+    /* ⓘ: warum dieses Gewicht */
+    const why = slot.i !== 'x' && !adj ? (sug.why || '') : '';
+    if (why) {
+      const ib = el('button', 'f-info', 'ⓘ'); ib.type = 'button';
+      ib.setAttribute('aria-label', 'Warum dieses Gewicht'); ib.title = 'Warum dieses Gewicht'; ib.setAttribute('aria-expanded', 'false');
+      const wp = el('p', 'f-why', why); wp.hidden = true;
+      ib.addEventListener('click', function () { wp.hidden = !wp.hidden; ib.setAttribute('aria-expanded', String(!wp.hidden)); });
+      h.appendChild(document.createTextNode(' ')); h.appendChild(ib);
+      card.appendChild(h); card.appendChild(wp);
+    } else card.appendChild(h);
   }
   const stall = (sug.comeback || sug.pain) ? null : stallInfo(item);
   if (stall && last && slot.i !== 'x') card.appendChild(el('p', 'stall', 'Seit ' + stall + ' Einheiten kein Fortschritt. Senk das Gewicht um etwa 10 % und arbeite dich neu hoch.'));
@@ -2613,6 +2650,7 @@ function renderFocus(app, wo) {
     if (ni === -1) { S.focusIdx = null; S.restUntil = null; saveTick(); render(); window.scrollTo(0, 0); return; }
     S.wrapNote = ni < idx;
     S.focusIdx = ni;
+    if (!wasDone) S.restTo = ni;
     if (!wasDone) {
       const plan = restPlan(slot, order[ni]);
       S.restFrom = idx;
@@ -2650,10 +2688,11 @@ function renderFocus(app, wo) {
 
 function renderRest(wrap, order) {
   const box = el('div', 'rest');
+  box.appendChild(el('p', 'rest-label', 'Pause'));
   const tm = el('div', 'rest-time'); tm.id = 'restTime'; tm.setAttribute('role', 'timer'); box.appendChild(tm);
   const b = el('div', 'rest-bar'); const f = el('i'); f.id = 'restFill'; b.appendChild(f); box.appendChild(b);
-  /* Begründung nur, wenn die Pause anders ist als die übliche Minute im Wechsel */
-  if (S.restReason && S.restReason !== 'Eine Minute, dann im Wechsel weiter') box.appendChild(el('p', 'rest-why', S.restReason));
+  /* Begründung nur, wenn die Pause anders lang ist als die übliche Minute */
+  if (S.restReason && S.restReason !== 'Eine Minute, dann im Wechsel weiter' && S.restReason.indexOf('Neuer Block') !== 0) box.appendChild(el('p', 'rest-why', S.restReason));
   const prev = S.restFrom !== null ? order[S.restFrom] : null;
   if (prev && slotDone(prev)) {
     const pd = exData(prev.item, false);
@@ -2678,7 +2717,7 @@ function renderRest(wrap, order) {
     btns.appendChild(back);
   }
   /* Weiter zum nächsten Satz; die Pause läuft oben klein weiter */
-  const end = el('button', 'f-arrow', '›'); end.type = 'button';
+  const end = el('button', 'f-arrow f-arrow-go', '›'); end.type = 'button';
   end.setAttribute('aria-label', 'Weiter zum nächsten Satz, Pause läuft weiter'); end.title = 'Weiter, Pause läuft weiter';
   end.addEventListener('click', function () { S.restHidden = true; saveTick(); render(); window.scrollTo(0, 0); });
   btns.appendChild(end); box.appendChild(btns);
@@ -2690,6 +2729,13 @@ function renderRest(wrap, order) {
     let info = setLabelOf(order, next) + ' · ' + (next.i === 'x' ? 'Extrasatz links' : targetOf(next.item));
     const sg = suggestion(next.item);
     pv.appendChild(el('span', '', info));
+    /* Aufwärmen für die nächste Übung kannst du schon jetzt machen */
+    if (next.i === 0 && next.item.warm && !next.item.home && !isDeload(S.date)) {
+      const wt = EX[next.item.ex].t === 'assist'
+        ? (next.item.warm === 2 ? 'mit mehr Hilfe: × 8, × 4' : 'mit mehr Hilfe: × 8')
+        : warmText(next.item, sg).replace(/^\+ [12] Aufwärms(atz|ätze): /, '');
+      pv.appendChild(el('span', 'rest-adj', 'Aufwärmen, gern schon jetzt: ' + wt));
+    }
     const tN = EX[next.item.ex].t;
     if (tN === 'wr' || tN === 'assist' || tN === 'carry') {
       /* Gewicht für den nächsten Satz schon jetzt einstellen; landet direkt in dessen Feld */
@@ -2837,11 +2883,14 @@ function renderNotes(item, t, undoBtn, key) {
   hist.setAttribute('aria-label', 'Verlauf dieser Übung'); hist.title = 'Verlauf'; hist.setAttribute('aria-expanded', 'false');
   const panel = el('div', 'f-hist'); panel.hidden = true;
   const list = entriesFor(item.ex).slice(0, 8);
+  /* Die heutige Einheit steht mit drin, ganz oben */
+  const dToday = exData(item, false);
+  if (dToday && loggedSets(dToday, t).some(function (x) { return x.d; })) list.unshift({ date: S.date, today: true, deload: isDeload(S.date), data: dToday });
   if (list.length) {
     const ul = el('ul', 'hist');
     list.forEach(function (x) {
       const li = el('li');
-      li.appendChild(document.createTextNode(fmtDay(x.date) + (x.deload ? ' (Entlastung)' : '') + ': '));
+      li.appendChild(document.createTextNode((x.today ? 'Heute' : fmtDay(x.date)) + (x.deload ? ' (Entlastung)' : '') + ': '));
       const wtx = weightText(x.data, t);
       li.appendChild(el('b', '', (wtx ? wtx + ', ' : '') + setsText(x.data, t, item.side)));
       if (x.data.pain) li.appendChild(document.createTextNode(' (gezwickt)'));
