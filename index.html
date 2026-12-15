@@ -243,10 +243,8 @@ main { max-width: 720px; margin: 0 auto; padding: 18px 16px 120px; }
 }
 .tick svg { width: 20px; height: 20px; }
 .tick[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: var(--tick-ink); }
-.set-tools { display: flex; gap: 14px; margin: 6px 0 0 34px; }
+.set-tools { display: flex; align-items: center; gap: 14px; margin: 6px 0 0 34px; }
 .linkish { background: none; border: 0; padding: 4px 0; cursor: pointer; font-size: 14px; color: var(--rose); font-weight: 600; }
-.linkish.pain { color: var(--muted); }
-.linkish.pain[aria-pressed="true"] { color: var(--gold); background: var(--gold-soft); border-radius: 8px; padding: 4px 10px; }
 .f-pain { margin: 6px 0 0; text-align: center; }
 .f-notes { margin: 14px 0 0; }
 .f-lastnote { margin: 0 0 6px; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; white-space: pre-line; }
@@ -282,7 +280,7 @@ main { max-width: 720px; margin: 0 auto; padding: 18px 16px 120px; }
 .rir-btns button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 17px; font-weight: 700; color: var(--muted); cursor: pointer; }
 .rir-btns button[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: var(--surface); }
 .more { margin: 8px 0 0; }
-.more summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 4px 0; }
+.f-icon.has-note:not([aria-expanded="true"]) { color: var(--rose); border-color: var(--rose); }
 .more textarea {
   width: 100%; min-height: 60px; margin: 6px 0 0; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface); resize: vertical; font-size: 16px;
@@ -494,10 +492,10 @@ const EX = {
 };
 
 const CUE = {
-  goblet: 'Kurzhantel vor der Brust, tief runter, unten 1 s Pause, Fersen bleiben am Boden, Füße nach außen, Knie zeigen auf die Zehen, Fußgewölbe knickt nicht ein',
-  waden1: 'Ganz unten 2 s halten, oben kurz anspannen, Hüfte mittig, links bestimmt das Satzende; danach ein Extrasatz nur links mit weniger Gewicht',
-  waden2: 'Unten 2 s halten, Hüfte mittig, links bestimmt das Satzende; danach Extrasatz links mit weniger Gewicht',
-  waden3: 'Unten 2 s halten, Hüfte mittig, links bestimmt das Satzende; dann halbe Wdh. unten, leichter Extrasatz links',
+  goblet: 'Gewicht vor der Brust, tief runter, unten 1 s Pause, Fersen bleiben am Boden, Füße nach außen, Knie zeigen auf die Zehen, Fußgewölbe knickt nicht ein',
+  waden1: 'Ganz unten 2 s halten, oben kurz anspannen, Hüfte mittig, danach ein Extrasatz nur links mit weniger Gewicht',
+  waden2: 'Unten 2 s halten, Hüfte mittig, danach Extrasatz links mit weniger Gewicht',
+  waden3: 'Unten 2 s halten, Hüfte mittig, dann halbe Wdh. unten, leichter Extrasatz links',
   schraeg: 'Bank auf 30°, unten tief in die Dehnung, Schulterblätter in die Arschtaschen',
   latzug: 'Gerade Stange im Obergriff, schulterbreit, Hände nur als Haken. Mit den Ellbogen ziehen, Schulterblätter in die Arschtaschen',
   trizKopf: 'Kabel auf Schulterhöhe, Rücken zum Kabel. Ellbogen zeigen nach vorn, sie müssen nicht senkrecht über dem Kopf stehen, unten volle Dehnung',
@@ -1221,7 +1219,7 @@ function startWeight(item) {
       const a = lat ? bw - lat * 1.2 : null, b = dip !== null && dip !== undefined ? dip + 10 : null;
       const cands = [a, b].filter(function (x) { return x !== null && !isNaN(x); });
       if (!cands.length) return null;
-      v = lCeil(TOWER_LIST, Math.max.apply(null, cands));
+      v = lCeil(ASSIST_LIST, Math.max.apply(null, cands));
       return { w: v, text: fmtNum(v) + ' kg Hilfe, geschätzt aus Latzug und Dips' };
     }
   }
@@ -1350,10 +1348,14 @@ const STACK = [4.5, 11, 18, 25, 32, 39, 45, 52, 59, 66, 73, 79, 86, 93, 100, 107
 const ADDON = 2.3;
 const withAddon = function (a) { return uniqSorted(a.concat(a.map(function (v) { return Math.round((v + ADDON) * 10) / 10; }))); };
 const STACK_LIST = withAddon(STACK);
-/* Kabelturm (Trizeps, Face Pulls, Pallof, Fliegende) und Dip-Assistent: 4,5, 9, 14 kg und so weiter in 10-lb-Stufen,
+/* Kabelturm (Trizeps, Face Pulls, Pallof, Fliegende): 4,5, 9, 14 kg und so weiter in 10-lb-Stufen,
    ebenfalls mit 2,3 kg Aufsteckgewicht. Ab 18 kg angenommen, bitte bei Abweichung melden */
 const TOWER = [4.5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59, 64, 68, 73, 77, 82, 86, 91];
 const TOWER_LIST = withAddon(TOWER);
+/* Dip-Assistent (auch Klimmzüge mit Assistenz): 15-lb-Stufen, beschriftet 6,8, 13,6 … 34, 40,8, 47,6 kg,
+   jeweils wahlweise mit dem Zusatzgewicht „5“ (5 lb = 2,3 kg) */
+const ASSIST = (function () { const a = []; for (let n = 1; n <= 15; n++) a.push(Math.round(n * 6.8 * 10) / 10); return a; })();
+const ASSIST_LIST = withAddon(ASSIST);
 /* Nacken: nur eine Scheibe auf der Stirn */
 const NECK_LIST = [0, 1.25, 2.5, 5, 10, 15, 20, 25];
 /* Scheiben (Waden, Zusatzgewicht am Gürtel): 1,25 kg ist die kleinste, also alles in 1,25er-Schritten */
@@ -1399,7 +1401,7 @@ function loadSpace(exId, mode, around) {
   if (ex.t === 'assist') {
     const bw = bodyWeight();
     if (mode === 'zusatz') return { list: PLATE_LIST.map(function (z) { return Math.round((bw + z) * 100) / 100; }), to: function (z) { return bw + z; }, from: function (x) { return Math.max(0, Math.round((x - bw) * 100) / 100); } };
-    const loads = uniqSorted([bw].concat(TOWER_LIST.filter(function (a) { return a < bw - 1; }).map(function (a) { return Math.round((bw - a) * 100) / 100; })));
+    const loads = uniqSorted([bw].concat(ASSIST_LIST.filter(function (a) { return a < bw - 1; }).map(function (a) { return Math.round((bw - a) * 100) / 100; })));
     return { list: loads, to: function (a) { return bw - a; }, from: function (x) { return Math.max(0, Math.round((bw - x) * 100) / 100); } };
   }
   const L = wList(exId, around);
@@ -1450,7 +1452,7 @@ function rirLabel(v) {
   const o = RIR_OPTS.find(function (x) { return x[1] === v; });
   return o ? o[0] : (v === 3 ? '3+' : fmtNum(v));
 }
-const EXTRA_WHY = 'mit weniger Gewicht. Links bestimmt das Satzende, so holt die schwächere Seite auf. Kommst du nicht mehr ganz hoch, mach im unteren Bereich halbe Wiederholungen weiter, bis auch die nicht mehr gehen';
+const EXTRA_WHY = 'mit weniger Gewicht. So holt die schwächere linke Seite auf. Kommst du nicht mehr ganz hoch, mach im unteren Bereich halbe Wiederholungen weiter, bis auch die nicht mehr gehen';
 /* Wurde in dieser Einheit schon mit einem anderen Gewicht gearbeitet als vorgeschlagen? Dann passt der alte Vorschlag nicht mehr */
 function changedInSession(item, sug) {
   const t = EX[item.ex].t;
@@ -1462,7 +1464,7 @@ function changedInSession(item, sug) {
 /* Gewichte für die Plus- und Minus-Knöpfe */
 function btnList(item, i, d, base) {
   const t = EX[item.ex].t;
-  if (t === 'assist' && i !== 'x') return d && d.mode === 'zusatz' ? PLATE_LIST : [0].concat(TOWER_LIST);
+  if (t === 'assist' && i !== 'x') return d && d.mode === 'zusatz' ? PLATE_LIST : [0].concat(ASSIST_LIST);
   return wList(item.ex, base);
 }
 
@@ -1517,7 +1519,7 @@ function lighter(item, w) {
   return Math.max(0, Math.round((w - n * st) * 100) / 100);
 }
 /* Mehr Hilfe bei Dips und Klimmzügen: die nächste Stufe am Stapel */
-function moreHelp(w) { const n = lNext(TOWER_LIST, w); return n === null ? w : n; }
+function moreHelp(w) { const n = lNext(ASSIST_LIST, w); return n === null ? w : n; }
 
 /* Vorschlag für heute */
 function suggestion(item) {
@@ -1698,6 +1700,8 @@ function suggestion(item) {
     return res;
   }
   const need = Math.max(rg.hi + 1, repsNeeded(W, s, rg.lo));
+  /* Bräuchte es weit mehr Wiederholungen als die obere Zahl (etwa Nacken 5 → 10 kg), steigerst du übers Tempo */
+  if (need > rg.hi + 10) { res.text = 'Nächste Stufe ist viel schwerer: steigere übers Tempo, 3 s ablassen, unten kurz halten'; return res; }
   const pct = Math.round((s - W) / W * 100);
   res.text = 'Nächste Stufe ' + wUnit(item.ex, sp.from(s), mode) + ' ist ' + pct + ' % schwerer: erst ' + need + ' in allen Sätzen';
   res.why = 'Mit der nächsten Stufe kämst du voraussichtlich deutlich unter ' + rg.lo + '. Bleib bei ' + wUnit(item.ex, w, mode) + ', bis du in allen Sätzen ' + need +
@@ -2061,9 +2065,11 @@ function renderExercise(item) {
   });
   tools.appendChild(add);
   tools.appendChild(painButton(item));
+  const more = renderMore(item, t);
+  tools.appendChild(more.btn);
   art.appendChild(tools);
 
-  art.appendChild(renderMore(item, t));
+  art.appendChild(more.panel);
   return art;
 }
 
@@ -2910,27 +2916,33 @@ function renderNotes(item, t, undoBtn, key) {
 function painButton(item) {
   const d = exData(item, false);
   const on = !!(d && d.pain);
-  const b = el('button', 'linkish pain', on ? 'Hat gezwickt: markiert' : 'Hat gezwickt');
+  /* Wie in der Satzkarte: ⚡, markiert farbig; der Text steht in aria-label und title */
+  const b = el('button', 'f-icon f-icon-pain', '⚡');
   b.type = 'button';
-  b.setAttribute('aria-pressed', String(on));
+  const setPain = function (v) { b.setAttribute('aria-pressed', String(v)); b.setAttribute('aria-label', v ? 'Hat gezwickt, markiert' : 'Hat gezwickt markieren'); b.title = v ? 'Hat gezwickt (markiert)' : 'Hat gezwickt'; };
+  setPain(on);
   b.addEventListener('click', function () {
     const dd = exData(item, true);
     dd.pain = !dd.pain;
     touch(200);
-    b.setAttribute('aria-pressed', String(dd.pain));
-    b.textContent = dd.pain ? 'Hat gezwickt: markiert' : 'Hat gezwickt';
+    setPain(dd.pain);
   });
   return b;
 }
+/* Notiz und Verlauf: 🕘 wie in der Satzkarte, klappt den Bereich darunter auf.
+   Gibt es eine Notiz vom letzten Mal, ist das Symbol farbig; der Text steht in aria-label und title */
 function renderMore(item, t) {
-  const det = el('details', 'more');
-  const sum = el('summary', '', 'Notiz und Verlauf');
-  det.appendChild(sum);
+  const det = el('div', 'more'); det.hidden = true;
+  const btn = el('button', 'f-icon'); btn.type = 'button'; btn.innerHTML = ICON_CLOCK;
+  btn.setAttribute('aria-expanded', 'false');
+  btn.addEventListener('click', function () { det.hidden = !det.hidden; btn.setAttribute('aria-expanded', String(!det.hidden)); });
   const d = exData(item, false);
   const prev = lastEntry(item.ex);
   const prevSum = prev ? noteSummary(prev.data) : '';
   if (prevSum) det.appendChild(el('p', 'lastnote', 'Notiz vom ' + fmtDay(prev.date) + ': ' + prevSum));
-  if (prevSum && !det.open) { sum.textContent = 'Notiz und Verlauf (letzte Notiz vorhanden)'; }
+  const label = prevSum ? 'Notiz und Verlauf (letzte Notiz vorhanden)' : 'Notiz und Verlauf';
+  btn.setAttribute('aria-label', label); btn.title = label;
+  if (prevSum) btn.classList.add('has-note');
   const setSum = d ? noteSummary({ notes: d.notes }) : '';
   if (setSum) det.appendChild(el('p', 'lastnote', 'Heute zu den Sätzen: ' + setSum));
   const ta = el('textarea');
@@ -2953,7 +2965,7 @@ function renderMore(item, t) {
     });
     det.appendChild(ul);
   } else det.appendChild(el('p', 'lastnote', 'Noch keine früheren Einträge.'));
-  return det;
+  return { btn: btn, panel: det };
 }
 
 /* Fußleiste */
