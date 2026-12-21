@@ -831,7 +831,7 @@ function renderWeight(app) {
   // Eintragen
   const entry = el('section', 'wbox');
   entry.appendChild(el('h2', 'wh', 'Gewicht am ' + fmtDay(d)));
-  entry.appendChild(el('p', 'wsub', 'Morgens nach der Toilette, vor Essen und Trinken. Ein anderes Datum wählst du oben.'));
+  entry.appendChild(el('p', 'wsub', 'Morgens nach Toilette und Trinken wiegen, möglichst täglich und immer gleich. Es zählt der Schnitt über zwei Wochen. Ein anderes Datum wählst du oben.'));
   const row = el('div', 'wrow');
   const fld = el('label', 'fld wfld');
   const inp = el('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
@@ -897,17 +897,40 @@ function renderWeight(app) {
   if (all.length) {
     const lbox = el('section', 'wbox');
     lbox.appendChild(el('h2', 'wh', 'Letzte Messungen'));
+    /* Die neuesten 4 sichtbar, ältere hinter einem Pfeil, wie im Verlauf */
+    const SHOW = 4;
     const ul = el('ul', 'wlist');
-    all.forEach(function (x) {
+    let older = null;
+    all.forEach(function (x, idx) {
+      if (idx === SHOW) {
+        older = el('ul', 'wlist h-older');
+        older.hidden = !S.wOlder;
+        const tg = el('button', 'h-toggle');
+        tg.type = 'button';
+        tg.innerHTML = ICON_CHEVRON;
+        const label = function () {
+          const t = S.wOlder ? 'Ältere Messungen ausblenden' : 'Ältere Messungen anzeigen';
+          tg.setAttribute('aria-label', t); tg.title = t; tg.setAttribute('aria-expanded', String(!!S.wOlder));
+        };
+        label();
+        tg.addEventListener('click', function () {
+          S.wOlder = !S.wOlder;
+          older.hidden = !S.wOlder;
+          label();
+        });
+        lbox.appendChild(ul);
+        lbox.appendChild(tg);
+      }
       const li = el('li');
       li.appendChild(el('span', '', fmtDay(x)));
       li.appendChild(el('b', '', fmtW(WT.weights[x]) + ' kg'));
       const rm = el('button', 'linkish', '×'); rm.type = 'button'; rm.setAttribute('aria-label', 'Messung vom ' + fmtDay(x) + ' löschen');
       rm.addEventListener('click', function () { delete WT.weights[x]; saveWT(); setStatus('Messung gelöscht'); render(); });
       li.appendChild(rm);
-      ul.appendChild(li);
+      (older || ul).appendChild(li);
     });
-    lbox.appendChild(ul);
+    if (!older) lbox.appendChild(ul);
+    else lbox.appendChild(older);
     app.appendChild(lbox);
   }
 }
